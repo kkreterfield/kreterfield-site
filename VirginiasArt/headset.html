@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Kreterfield gallery</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--wall:#7b5a3a;--deep:#1d3338;--paper:#f7f8f6;--ink:#16272b;--soft:#4d6267;--line:#cfd8d8;--red:#c22f52;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;background:var(--paper);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:"Gilda Display",Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:8px 16px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.main{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 24px;padding:10px 20px;background:var(--deep);color:#fff;flex:none}
+header h1{font-size:26px;margin-right:auto}
+nav{display:flex;gap:4px}
+nav button{background:none;border-color:transparent;color:#fff;padding:8px 12px}
+nav button:hover{border-color:#fff8}
+nav button[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:600}
+main{flex:1;position:relative;min-height:0}
+section{position:absolute;inset:0;overflow:auto}
+#walk{overflow:hidden;background:var(--wall)}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-4px}
+canvas.on{cursor:pointer}
+#hint{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:#0f1f22d9;color:#fff;padding:8px 16px;border-radius:6px;font-size:15px;max-width:calc(100% - 32px);width:max-content;text-align:center;pointer-events:none}
+#wait{position:absolute;inset:0;display:grid;place-items:center;color:#fff;text-align:center;padding:24px}
+#bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:12px;background:#fff;padding:12px 20px}
+#bar>div{flex:1;text-align:center}
+#bar h2{font-size:23px}
+#bar p{margin:2px 0 0;color:var(--soft);font-size:15px}
+#bar button{flex:none;min-height:52px}
+#zoom{flex:none;margin-top:8px;min-height:44px!important}
+.page{padding:28px max(20px,calc(50% - 600px)) 60px}
+.page h2{font-size:34px}
+.page>p{margin:8px 0 20px;max-width:62ch;color:var(--soft)}
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:24px}
+input[type=search]{flex:1 1 240px;max-width:420px;min-height:48px;border:1px solid #8a9c9f;border-radius:6px;padding:8px 14px;background:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:28px 22px;align-items:end}
+.grid button.pic{display:block;width:100%;padding:0;border:0;background:none}
+.pic img{display:block;width:100%;height:230px;object-fit:contain;object-position:left bottom}
+.grid h3{font-size:20px;margin-top:10px}
+.grid p{margin:2px 0 0;font-size:15px;color:var(--soft)}
+ol{list-style:none;margin:0 0 36px;padding:0;border-top:1px solid var(--line)}
+ol li{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+ol img{width:72px;height:60px;object-fit:contain;flex:none}
+ol b{flex:1 1 120px;font-weight:600}
+ol span{display:flex;gap:6px}
+ol span button{padding:8px 13px}
+.page h3.sub{font-size:24px;margin-bottom:12px}
+.sw{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:36px}
+dialog{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:#101a1c;color:#fff}
+dialog[open]{display:flex;flex-direction:column}
+#big{flex:1;overflow:auto;display:flex;touch-action:pan-x pan-y pinch-zoom}
+#big img{margin:auto;max-width:100%;max-height:100%;cursor:zoom-in}
+#big.in img{max-width:none;max-height:none;cursor:zoom-out}
+#foot{display:flex;align-items:center;gap:12px;padding:10px 20px;flex:none}
+#foot h2{flex:1;font-size:22px}
+#foot button{color:var(--ink)}
+@media(max-width:620px){
+header{padding:8px 12px}header h1{font-size:22px;flex-basis:100%}nav{width:100%}nav button{flex:1;padding:8px 4px;font-size:15px}
+#bar{flex-wrap:wrap;gap:8px;padding:10px 12px}#bar>div{flex:1 0 100%;order:-1}#bar>button{flex:1}
+#foot{flex-wrap:wrap;padding:10px 12px}#foot h2{flex-basis:100%}#foot button{flex:1}
+.page{padding-top:20px}.page h2{font-size:30px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}.pic img{height:170px}
+}
+
+#rooms{display:flex;flex-wrap:wrap;gap:8px;padding:8px 20px;background:var(--deep)}
+#rooms button{display:flex;align-items:center;gap:10px;border-color:transparent;padding:6px 14px;line-height:1.15;text-align:left}
+#rooms i{width:16px;height:16px;border-radius:50%;background:var(--c);flex:none}
+#rooms button[aria-pressed=true]{background:var(--red);color:#fff;font-weight:600}
+#rooms button[aria-pressed=true] i{box-shadow:0 0 0 2px #fff}
+canvas{cursor:pointer}
+#hint{top:calc(var(--top,60px) + 12px)}
+#pad{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--bar,90px) + 12px);display:flex;gap:6px}
+#pad button{width:52px;height:52px;padding:0;border:0;font-size:24px;line-height:1;background:#fffffff0;box-shadow:0 1px 6px #0006;touch-action:none;user-select:none;-webkit-user-select:none}
+#pad button:active{background:var(--red);color:#fff}
+#exit{border:2px solid var(--ink);font-weight:600}
+#fade{position:absolute;inset:0;background:#0c1416;opacity:0;pointer-events:none;transition:opacity .28s}#fade.on{opacity:1}
+select{min-height:48px;border:1px solid #8a9c9f;border-radius:6px;padding:8px 12px;background:#fff;max-width:100%}
+input[type=text]{min-height:48px;border:1px solid #8a9c9f;border-radius:6px;padding:8px 12px;background:#fff;width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+.chips button{display:flex;align-items:center;gap:10px}
+.chips i{width:18px;height:18px;border-radius:50%;background:var(--c);flex:none}
+.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
+.set{display:flex;flex-wrap:wrap;gap:16px;align-items:end;margin-bottom:28px}
+.set label{display:grid;gap:4px;font-size:15px;color:var(--soft);flex:0 1 260px}.set label *{color:var(--ink);font-size:17px}
+input[type=color]{width:100%;height:48px;padding:4px;border:1px solid #8a9c9f;border-radius:6px;background:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:22px 16px;margin-bottom:44px}
+.cards>div{display:flex;flex-direction:column;gap:6px}
+.cards img{width:100%;height:150px;object-fit:contain;object-position:left bottom}
+.cards b{font-weight:600;line-height:1.25;flex:1}.cards small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
+.cards span{display:flex;gap:4px}.cards span button{padding:8px 0;flex:1 1 44px;white-space:nowrap}.cards span button.w{flex:3 1 70px;padding:8px}
+#state{font-size:15px;color:var(--soft);position:sticky;top:0;background:var(--paper);padding:8px 0;z-index:2}
+.pic img{background:none}
+#rooms b{font-weight:600}#rooms i{box-shadow:inset 0 0 0 1px #0004}
+@media(max-width:620px){#rooms{gap:5px}#rooms button{font-size:13px;padding:3px 8px;gap:8px;min-height:40px;line-height:1.2}#rooms i{width:12px;height:12px}#rooms button:last-child:nth-child(odd){grid-column:1/3}}
+@media(max-width:620px){#rooms{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 12px 8px}#rooms button{font-size:14px;padding:4px 10px}header h1{display:none}#pad button{width:48px;height:48px}#bar>div{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center;text-align:left}#bar h2,#bar p{grid-column:1}#bar h2{font-size:21px}#zoom{grid-column:2;grid-row:1/3;margin:0;padding:8px 12px}#bar>button{padding:8px 6px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}#foot h2{font-size:20px}}
+#wait{background:var(--wall);z-index:3}#wt{max-width:34ch;margin:0 auto 14px}#wb button{color:var(--ink);margin:4px}#wb .main{color:#fff}
+#show{display:flex;flex-direction:column;background:var(--deep);overflow:hidden}
+#stage{flex:1;min-height:0;width:100%;padding:24px;border:0;border-radius:0;background:none;cursor:zoom-in;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+#stage:focus-visible{outline-offset:-5px}
+#stage img{display:block;width:100%;height:100%;object-fit:contain;-webkit-user-drag:none}
+#sbar{flex:none;display:flex;align-items:center;gap:12px 24px;background:#fff;padding:12px 20px}
+#cap{flex:1}#cap h2{font-size:25px}#cap p{margin:4px 0 0;color:var(--soft);font-size:16px}
+#sb{display:flex;gap:10px}#sb button{min-height:60px;min-width:120px;font-size:19px}#sb #snext{min-width:170px}
+@media(max-width:760px){#stage{padding:12px}#sbar{flex-direction:column;align-items:stretch;padding:10px 12px}#cap{min-height:56px}#cap h2{font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sb button{flex:1;min-width:0;padding:8px 4px}#sb #snext{flex:1.7;min-width:0}}
+@media(max-width:400px){nav button{font-size:14px!important;padding:8px 2px!important}}
+@media(max-height:480px){#sbar{flex-direction:row;padding:6px 12px}#stage{padding:8px}#cap{min-height:0}#sb button{min-height:46px}}
+#vr{position:absolute;z-index:3;right:12px;top:calc(var(--top,0px) + 12px)}
+</style></head><body>
+<header><h1>V. Kreterfield</h1>
+<nav aria-label="Views">
+<button data-v="walk" aria-pressed="true">Walk</button>
+<button data-v="show" aria-pressed="false">Slide show</button>
+<button data-v="all" aria-pressed="false">All paintings</button>
+<button data-v="pick" aria-pressed="false">Choose</button>
+</nav></header>
+<main>
+<section id="walk" aria-label="Walk-through gallery">
+<div id="rooms" role="group" aria-label="Go to a room"></div>
+<canvas id="c" tabindex="0" aria-label="Gallery rooms. Left and right arrow keys turn, up and down walk, Escape steps back from a painting. The room buttons go straight to a room."></canvas>
+<div id="fade"></div>
+<button id="vr" class="main" hidden>Enter VR</button>
+<div id="wait"><div><p id="wt" role="status">Opening the gallery…</p><div id="wb" hidden><button id="again" class="main">Try again</button> <button id="slow">Slide show</button> <button id="plain">All paintings</button></div></div></div>
+<div id="hint" hidden>Tap anywhere to walk there, or use the arrows. Drag to look around.</div>
+<div id="pad" role="group" aria-label="Walk and turn" hidden><button data-k="ArrowLeft" aria-label="Turn left">↺</button><button data-k="ArrowUp" aria-label="Walk forward">↑</button><button data-k="ArrowDown" aria-label="Walk back">↓</button><button data-k="ArrowRight" aria-label="Turn right">↻</button></div>
+<div id="bar">
+<button id="back">Back</button>
+<div aria-live="polite"><h2 id="t"></h2><p id="s"></p><button id="zoom" hidden>See it up close</button></div>
+<button id="exit" hidden>Exit tour</button>
+<button id="next" class="main">Start the tour</button>
+</div>
+</section>
+<section id="show" aria-label="Slide show" hidden>
+<button id="stage" aria-label="See this painting up close"><img id="si" alt=""></button>
+<div id="sbar"><div id="cap" aria-live="polite"><h2 id="st"></h2><p id="ss"></p></div>
+<div id="sb"><button id="sback">Back</button><button id="play">Play</button><button id="snext" class="main">Next</button></div></div>
+</section>
+<section id="all" class="page" hidden>
+<h2>All paintings</h2>
+<p>Every painting.</p>
+<div class="tools"><input type="search" id="q" placeholder="Search: cat, snow, A12" aria-label="Search paintings"><select id="f" aria-label="Subject"></select><span id="n" role="status"></span></div>
+<div class="grid" id="g"></div>
+</section>
+<section id="pick" hidden></section>
+<div hidden><input id="state"><input id="chips"><input id="rn"><input id="rc"><input id="rf"><input id="rs"><input id="see"><input id="del"><input id="oh"><input id="on"><input id="pq"><input id="pf"><input id="off"></div>
+</main>
+<dialog id="d" aria-label="Painting up close"><div id="big"><img id="im" alt=""></div>
+<div id="foot"><h2 id="dt"></h2><button id="wal">See it on the wall</button><button id="mag">Zoom in</button><button id="shut">Close</button></div></dialog>
+
+<script>
+window.PUBLIC=true;
+window.ROOMS=[
+{"id": "animals", "name": "Animals", "wall": "#ecd8ae", "frame": "oak", "rows": 2, "hang": ["A1", "A2", "A3", "A26", "A22", "A23", "A24", "A25", "A4", "A5", "A15", "A28", "A29", "A30", "A27", "A12", "A14", "A16", "A13", "A10", "A9", "A11", "A6", "A7", "A8", "A17", "A18", "A19", "A20", "A21", "C5", "C6", "F18", "G4"]},
+{"id": "food", "name": "Food and sweets", "wall": "#efe5bb", "frame": "oak", "rows": 2, "hang": ["C1", "C2", "C3", "C4", "C13", "C12", "C15", "C16", "C18", "C20", "C11", "C32", "C33", "C34", "C14", "C30", "C35", "C22", "C19", "C25", "C26", "C29", "C9", "C28", "C24", "C17", "C10", "C23", "C27", "C31", "C21", "C51", "G6", "G12"]},
+{"id": "country", "name": "Country and lighthouses", "wall": "#e3cfb2", "frame": "oak", "rows": 2, "hang": ["B4", "B5", "B8", "B7", "B6", "B9", "A34", "A35", "A31", "A32", "A33", "B10", "B11", "B12", "B13", "B14", "B15", "B16", "B17", "B18", "B19", "D8", "D21", "G1", "D20", "D22", "G8", "G13", "F14", "E20"]},
+{"id": "flowers", "name": "Flowers, jars and pots", "wall": "#cbc6c8", "frame": "white", "rows": 2, "hang": ["A43", "A45", "A46", "A47", "A44", "B2", "B1", "B3", "A39", "A42", "A40", "A41", "A36", "A37", "A38", "C53", "C54", "C7", "C8", "C52", "D1", "D2", "E3", "E5", "E9", "E11", "E12", "E13", "E10", "D18", "D17", "G7", "G9", "F5", "D3", "D5", "D4", "D7", "E2", "E21", "E15", "E22", "D11", "D14", "F8", "F9", "F3", "F13", "F10", "F11", "F15", "G20", "G3", "G14", "E8"]},
+{"id": "faces", "name": "Faces and characters", "wall": "#ebe4cf", "frame": "black", "rows": 2, "hang": ["B20", "B21", "B22", "B23", "B24", "B25", "B26", "B28", "B27", "B48", "B29", "B34", "B30", "B37", "B33", "B47", "B31", "B39", "B40", "B41", "B32", "B38", "B35", "B46", "B36", "B45", "B42", "B44", "B43", "G21", "D6", "F4", "D12", "E1", "G2", "F12", "G5", "G16", "F17", "G15"]},
+{"id": "woods", "name": "Woods and water", "wall": "#a5622f", "frame": "white", "rows": 2, "hang": ["F1", "F6", "E6", "D16", "G10", "G22", "E14", "G11", "F16", "G18"]},
+{"id": "streets", "name": "Streets and cities", "wall": "#d5d8d8", "frame": "black", "rows": 2, "hang": ["C36", "C41", "C42", "C44", "C38", "C43", "C39", "C45", "C40", "C37", "C46", "C48", "C47", "C49", "C50", "G17", "D9", "D10", "D13", "E16", "D15", "D19", "E7", "E18", "E4", "E17", "E19", "F7", "G19", "F2"]}];
+window.PIECES=[
+{"c": "A1", "t": "Blue Zebra", "s": "Animals", "g": "zebra, stripes, blue, purple, yellow, pastel, profile, facing left, africa, safari", "d": "A zebra's head and neck facing left, striped in soft blue, purple and yellow.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "A2", "t": "Galaxy Zebra", "s": "Animals", "g": "zebra, stripes, galaxy, stars, space, night sky, blue, purple, magenta, pink, bright, facing right, africa, safari", "d": "A zebra facing right with blue, purple and magenta stripes speckled like a starry sky.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "A3", "t": "Classic Zebra", "s": "Animals", "g": "zebra, stripes, black and white, gray, yellow, gold, facing left, africa, safari", "d": "A black and white zebra facing left, with touches of golden yellow.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "A4", "t": "Staring Tiger", "s": "Animals", "g": "tiger, big cat, stripes, face, portrait, orange, black, white, yellow eyes, green eyes, whiskers, jungle", "d": "A tiger's head and shoulders, looking straight ahead with yellow-green eyes.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "A5", "t": "Tiger Through Bamboo", "s": "Animals", "g": "tiger, big cat, bamboo, strips, collage, face, green, lime, orange, black, jungle, whiskers", "d": "A tiger's face looking out between strips of bright green.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "A6", "t": "Brown Cat", "s": "Animals", "g": "cat, kitty, pet, brown, gold, tabby, green eyes, profile, facing left, whiskers", "d": "A brown and gold cat in profile, facing left, with a large green eye.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "A7", "t": "Fluffy Cat", "s": "Animals", "g": "cat, kitty, pet, fluffy, long hair, furry, brown, gray, white, yellow eyes, face, portrait, whiskers", "d": "A long-haired brown cat with a white chin, looking straight ahead with yellow eyes.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "A8", "t": "Orange Cat", "s": "Animals", "g": "cat, kitty, pet, orange, ginger, tabby, green eyes, profile, facing left, whiskers", "d": "An orange cat in profile, facing left, with a bright green eye.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "A9", "t": "Llama", "s": "Animals", "g": "llama, alpaca, shaggy, woolly, brown, tan, profile, facing left, farm", "d": "A shaggy brown llama facing left, with long dark lashes.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "A10", "t": "White Goose", "s": "Animals", "g": "goose, duck, bird, white, pink, orange beak, orange feet, farm", "d": "A white goose with pink shading and an orange beak and feet, standing and looking back over its shoulder.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "A11", "t": "Brown Rabbit", "s": "Animals", "g": "rabbit, bunny, hare, easter, brown, pink ears, long ears, whiskers, face, portrait", "d": "A brown rabbit facing forward, with tall pink-lined ears and long whiskers.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "A12", "t": "Rooster", "s": "Animals", "g": "rooster, chicken, cockerel, bird, farm, red comb, orange, blue, black, feathers, facing right", "d": "A rooster standing in profile, facing right, with orange, black and blue feathers.", "y": "", "z": "12 × 8⅞ in", "w": 12, "h": 8.875},
+{"c": "A13", "t": "Always Tea Time", "s": "Animals", "g": "tea, teacups, tea cups, stack, cookies, hearts, polka dots, stripes, monkey, animal, words, lettering, funny, whimsical, green, red, blue", "d": "A small furry animal peeking out of a stack of teacups, with cookies on the saucer and the words It's Always Tea Time.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "A14", "t": "Frog in Boots", "s": "Animals", "g": "frog, tree frog, rain boots, umbrella, rain, raindrops, puddle, black boots, green, blue, funny, whimsical", "d": "A green frog in black rain boots holding a windblown umbrella in the rain.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "A15", "t": "Howling Wolf", "s": "Animals", "g": "wolf, howling, moon, full moon, night, snow, stars, winter, blue, black, purple", "d": "A dark wolf howling in front of a full moon in a snowy blue sky.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "A16", "t": "Puppy in Boots", "s": "Animals", "g": "puppy, dog, rain boots, frogs, puddle, water, black boots, orange, brown, green, blue, funny, whimsical", "d": "A brown and white puppy peeking out of black rain boots, with two frogs in the puddle beside them.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "A17", "t": "Golden Retriever", "s": "Animals", "g": "dog, golden retriever, pet, gold, orange, brown, face, portrait", "d": "A golden retriever's head and chest in gold, orange and brown.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "A18", "t": "Orange Doodle", "s": "Animals", "g": "dog, doodle, goldendoodle, labradoodle, pet, curly, fluffy, orange, pink, green background, blue, collar, portrait", "d": "A fluffy orange and cream dog in a green collar on a blue-green background.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "A19", "t": "Yellow Doodle", "s": "Animals", "g": "dog, doodle, goldendoodle, labradoodle, pet, curly, fluffy, blue, lavender, purple, yellow background, gold, bone tag, collar, portrait", "d": "A fluffy blue-lavender and brown dog with a bone-shaped tag on a golden yellow background.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "A20", "t": "Riley", "s": "Animals", "g": "riley, dog, hound, pointer, pet, black and white, blue collar, name tag, portrait", "d": "A black and white dog in a blue collar with a name tag that says Riley.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "A21", "t": "Riley with Ladybug", "s": "Animals", "g": "riley, dog, hound, pointer, ladybug, nose, pencil, drawing, black and white, blue collar, pet, portrait", "d": "A pencil drawing of Riley, a black and white dog in a blue collar, with a ladybug on the nose.", "y": "", "z": "", "w": 8.875, "h": 12},
+{"c": "A22", "t": "Smell the Flowers", "s": "Animals", "g": "giraffe, flowers, purple, crown, petals, eyelashes, words, saying, take time to smell the flowers, africa, whimsical", "d": "A giraffe with a crown of purple flowers and a flower stem in its mouth, with the words \"Take time to smell the flowers\".", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "A23", "t": "Giraffe with Roses", "s": "Animals", "g": "giraffe, roses, flowers, red, pink, eyelashes, africa, whimsical", "d": "A giraffe with red and pink roses on its head and a rose stem in its mouth.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "A24", "t": "Another Beer", "s": "Animals", "g": "giraffe, smiling, funny, beer, words, saying, what another beer, brown, tan, africa", "d": "A smiling brown and tan giraffe with the words \"What another Beer?\" above it.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "A25", "t": "Smiling Giraffe", "s": "Animals", "g": "giraffe, smiling, brown, yellow, pink, africa", "d": "A smiling giraffe in brown, yellow and pink.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "A26", "t": "Rainbow Giraffe", "s": "Animals", "g": "giraffe, rainbow, colorful, bright, patchwork, dots, hearts, orange, pink, purple, blue, green, africa, whimsical", "d": "A smiling giraffe in a bright patchwork of colors, dots and hearts.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "A27", "t": "Monarch Butterfly", "s": "Animals", "g": "butterfly, monarch, insect, wings, orange, yellow, black", "d": "A monarch butterfly with open orange, yellow and black wings.", "y": "", "z": "12 × 8⅞ in", "w": 12, "h": 8.875},
+{"c": "A28", "t": "Penguin Family", "s": "Animals", "g": "penguins, king penguins, birds, chicks, babies, family, snow, ice, winter, blue", "d": "Three king penguins and two chicks standing on the snow under a blue sky.", "y": "", "z": "12 × 8⅞ in", "w": 12, "h": 8.875},
+{"c": "A29", "t": "Two Koi", "s": "Animals", "g": "koi, fish, pond, water, orange, red, yellow, blue, swimming", "d": "Two orange, red and yellow koi swimming past each other in blue water.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "A30", "t": "Circling Koi", "s": "Animals", "g": "koi, fish, pond, water, circle, orange, red, yellow, turquoise, blue, swimming", "d": "Two koi circling each other in turquoise water.", "y": "", "z": "12 × 8⅞ in", "w": 12, "h": 8.875},
+{"c": "A31", "t": "Snowy Pines", "s": "Landscapes", "g": "pine trees, evergreens, snow, winter, forest, person, figure, walking, purple, pink, yellow", "d": "A small figure in red among snowy pine trees under a purple, pink and yellow sky.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "A32", "t": "Winter Woods", "s": "Landscapes", "g": "woods, bare trees, forest, winter, ice, snow, water, stream, blue, purple, gold", "d": "Bare trees beside icy blue water, with purple and gold light behind them.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "A33", "t": "Night Sky Diamond", "s": "Landscapes", "g": "diamond, night sky, stars, galaxy, space, pine trees, smoke, steam, red, black", "d": "A diamond-shaped scene of a starry black and red sky, with white smoke or steam rising above pine trees.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "A34", "t": "Autumn Stream", "s": "Landscapes", "g": "autumn, fall, trees, stream, river, water, rocks, boulders, orange, blue", "d": "A blue stream running between big rocks under bright orange fall trees.", "y": "2024", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "A35", "t": "Autumn Waterfall", "s": "Landscapes", "g": "autumn, fall, trees, waterfall, stream, river, water, rocks, boulders, orange, blue", "d": "A waterfall between boulders, with orange fall trees behind it.", "y": "2024", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "A36", "t": "Two Feathers", "s": "Other", "g": "feathers, bird, leaves, pattern, blue, orange, red, white", "d": "Two blue feathers in a V, decorated with orange, red and white leaf patterns.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "A37", "t": "Bright Feathers", "s": "Other", "g": "feathers, four, bird, bright, colorful, black, yellow, teal, pink, gold, red, orange", "d": "Four feathers in a row: black and white, yellow and teal, gold and black, and red and orange.", "y": "", "z": "12 × 8⅞ in", "w": 12, "h": 8.875},
+{"c": "A38", "t": "Soft Feathers", "s": "Other", "g": "feathers, four, bird, soft, blue, pink, stripes, gray, dots, brown", "d": "Four feathers in a row: blue, pink striped, gray dotted and brown.", "y": "", "z": "12 × 8⅞ in", "w": 12, "h": 8.875},
+{"c": "A39", "t": "Coffee and Cinnamon Rolls", "s": "Food", "g": "coffee, cup, cinnamon rolls, breakfast, sugar bowl, pitcher, creamer, spoon, kitchen, blue, white, yellow", "d": "A blue and white coffee cup with a sugar bowl, a pitcher and cinnamon rolls.", "y": "2024", "z": "12 × 8⅞ in", "w": 12, "h": 8.875},
+{"c": "A40", "t": "Turquoise Jars", "s": "Still life", "g": "jars, pottery, pots, vases, southwest, turquoise, brown, blue", "d": "Four pottery jars in turquoise, brown and blue.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "A41", "t": "Colorful Jars", "s": "Still life", "g": "jars, pottery, pots, vases, brick, wall, colorful, bright, orange, blue, green, turquoise", "d": "Four bright pottery jars in front of an orange and blue wall with brick at one side.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "A42", "t": "Greek Vase", "s": "Still life", "g": "vase, greek, figures, urn, jars, jugs, pottery, bowl, red, black, yellow, gray", "d": "A Greek vase with red figures and black handles, with other jugs and a bowl around it.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "A43", "t": "Pink Peony", "s": "Flowers", "g": "peony, flower, pink, bloom, single", "d": "A single large pink peony.", "y": "", "z": "12 × 8⅞ in", "w": 12, "h": 8.875},
+{"c": "A44", "t": "Boot Bouquet", "s": "Flowers", "g": "boots, cowboy boots, western, bouquet, flowers, leaves, greenery, brown, blue, green", "d": "A pair of brown cowboy boots filled with greenery and tiny blue flowers.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "A45", "t": "Tulips in Jar", "s": "Flowers", "g": "tulips, flowers, jar, glass, water, bouquet, spring, red, orange, yellow", "d": "Red, orange and yellow tulips in a glass jar of water.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "A46", "t": "Peach Hollyhocks", "s": "Flowers", "g": "hollyhocks, flowers, stem, garden, peach, coral, orange, green", "d": "A tall stem of peach and coral hollyhocks with green leaves.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "A47", "t": "Pink Hollyhocks", "s": "Flowers", "g": "hollyhocks, flowers, stem, garden, pink, red, green", "d": "A tall stem of pink-red hollyhocks with green leaves.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "B1", "t": "Froggies Party Truck", "s": "Animals", "g": "truck, pickup, car, frog, dog, pig, panda, balloons, gifts, presents, party, birthday, red, pink, words, froggies party house, whimsical", "d": "A frog drives a red pickup marked \"Froggies Party House\", with a dog, a pig, a panda, gifts and balloons in the back.", "y": "", "z": "12 × 8⅞ in", "w": 12, "h": 8.875},
+{"c": "B2", "t": "Flower Truck", "s": "Flowers", "g": "truck, pickup, car, flowers, bouquet, green, purple, orange, red, license plate, words, i love dogs", "d": "The back of an old green pickup filled with flowers, with a license plate that says \"I love dogs\".", "y": "", "z": "12 × 8⅞ in", "w": 12, "h": 8.875},
+{"c": "B3", "t": "Beetle with Gifts", "s": "Other", "g": "car, volkswagen, vw beetle, bug, gifts, presents, christmas, holiday, turquoise, green, red", "d": "A turquoise Beetle seen from the front with a tall stack of Christmas gifts on its roof.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "B4", "t": "Stormy Clothesline", "s": "Buildings", "g": "house, farmhouse, clothesline, laundry, basket, storm, clouds, porch, red door, country, dark sky", "d": "A white house with a pink-red door and laundry blowing on the line under dark storm clouds.", "y": "", "z": "12 × 8⅞ in", "w": 12, "h": 8.875},
+{"c": "B5", "t": "Brick House", "s": "Buildings", "g": "house, home, brick, house number, mailbox, front door, steps, bushes, fence", "d": "A red brick house with its number by the front door, bushes and a front walk.", "y": "2024", "z": "12 × 8⅞ in", "w": 12, "h": 8.875},
+{"c": "B6", "t": "Storm over Silos", "s": "Landscapes", "g": "farm, silos, grain bins, storm, rain, clouds, field, crops, rows, fence, country, dark sky", "d": "Dark storm clouds and rain over two silver silos, with crop rows and a fence leading to them.", "y": "", "z": "12 × 8⅞ in", "w": 12, "h": 8.875},
+{"c": "B7", "t": "Heading Home", "s": "Landscapes", "g": "truck, car, road, home, gifts, presents, luggage, suitcases, mailboxes, farm, red house, barn, fence, country", "d": "A red truck stacked with luggage and gifts, its plate reading \"Home\", drives up a country road past mailboxes toward a red farmhouse.", "y": "2024", "z": "12 × 8⅞ in", "w": 12, "h": 8.875},
+{"c": "B8", "t": "Farmhouse Road", "s": "Landscapes", "g": "farmhouse, house, red roof, truck, pickup, gifts, road, tree, hills, flowers, country, green", "d": "A red pickup with gifts drives toward a farmhouse with a red roof, with green hills and white flowers around it.", "y": "", "z": "12 × 8⅞ in", "w": 12, "h": 8.875},
+{"c": "B9", "t": "Lightning over Silos", "s": "Landscapes", "g": "farm, silos, grain bins, lightning, storm, rain, clouds, field, crops, rows, fence, country", "d": "Lightning and rain over two silos, with rows of plants in a red field.", "y": "", "z": "12 × 8⅞ in", "w": 12, "h": 8.875},
+{"c": "B10", "t": "Black Striped Lighthouse", "s": "Buildings", "g": "lighthouse, black, white, spiral stripes, brick, red door, grass, coast", "d": "A lighthouse with black and white spiral stripes on a red brick base.", "y": "2024", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "B11", "t": "Red Striped Lighthouse", "s": "Buildings", "g": "lighthouse, red, white, stripes, beam, light, rocks, ocean, sea, coast", "d": "A red and white lighthouse on brown rocks by the sea, with a bright yellow beam.", "y": "2024", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "B12", "t": "Lighthouse with Spray", "s": "Buildings", "g": "lighthouse, red, white, beam, light, spray, waves, rocks, ocean, sea, coast", "d": "A red and white lighthouse with a soft yellow beam and sea spray on tan rocks.", "y": "2024", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "B13", "t": "Lighthouse and Cottage", "s": "Buildings", "g": "lighthouse, cottage, house, black, white, spiral stripes, pink, red roof, grass, coast", "d": "A black and white spiral lighthouse beside a pink cottage in tall grass.", "y": "2024", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "B14", "t": "Stormy Lighthouse", "s": "Buildings", "g": "lighthouse, storm, waves, spray, red, white, yellow light, dark sky, ocean, sea", "d": "A red and white lighthouse with huge waves crashing around it and yellow light against a dark sky.", "y": "2024", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "B15", "t": "Lighthouse and Sailboat", "s": "Buildings", "g": "lighthouse, sailboat, boat, seagulls, birds, red, brown, yellow sail, ocean, sea, coast", "d": "A red-brown lighthouse on a green hill, with a yellow-sailed boat and gulls beyond it.", "y": "2024", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "B16", "t": "Rainbow Lighthouse", "s": "Buildings", "g": "lighthouse, rainbow, stripes, colorful, bright, hill, coast", "d": "A lighthouse with many brightly colored stripes on a grassy hill.", "y": "2024", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "B17", "t": "Orange Lighthouse", "s": "Buildings", "g": "lighthouse, orange, yellow, waves, spray, storm, blue, ocean, sea", "d": "An orange and yellow lighthouse surrounded by bright blue crashing waves.", "y": "2024", "z": "12 × 8⅞ in", "w": 12, "h": 8.875},
+{"c": "B18", "t": "White Lighthouse", "s": "Buildings", "g": "lighthouse, white, blue, rocks, sailboat, boat, birds, ocean, sea, coast, purple", "d": "A white lighthouse with blue trim on purple and brown rocks, with a small sailboat in the distance.", "y": "", "z": "12 × 8⅞ in", "w": 12, "h": 8.875},
+{"c": "B19", "t": "Clifftop Lighthouse", "s": "Buildings", "g": "lighthouse, cliff, red house, sailboat, boat, birds, pine trees, waves, ocean, sea, coast, sunset, pink", "d": "A white lighthouse and a small red house on a cliff, with a sailboat, gulls and a pale pink sky.", "y": "", "z": "12 × 8⅞ in", "w": 12, "h": 8.875},
+{"c": "B20", "t": "Mad Hatter", "s": "People", "g": "mad hatter, alice in wonderland, movie, character, top hat, red hair, bow tie, portrait, words, we're all mad here, whimsical", "d": "The Mad Hatter with wild red hair, a tall hat and a big bow tie. Notes in the hat say \"We're all mad here\" and \"You'll fit right in\".", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "B21", "t": "Edward Scissorhands", "s": "People", "g": "edward scissorhands, movie, character, black hair, spiky, gray, portrait", "d": "A pale face with wild black hair and a high gray collar, looking like Edward Scissorhands.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "B22", "t": "Tonto and Crow", "s": "People", "g": "tonto, lone ranger, movie, character, crow, raven, bird, feathers, face paint, headband, braids, western, portrait", "d": "A figure with a black bird on the head, a white painted face with dark stripes and long braided hair, looking like Tonto from The Lone Ranger.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "B23", "t": "Jack Sparrow", "s": "People", "g": "jack sparrow, pirate, pirates of the caribbean, movie, character, red bandana, beads, dreadlocks, beard, portrait", "d": "A pirate with a red bandana, braids and beads, looking like Jack Sparrow.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "B24", "t": "Colorful Frankenstein", "s": "People", "g": "frankenstein, monster, movie, character, halloween, colorful, bright, blue, orange, yellow, zigzag, portrait", "d": "Frankenstein's monster in blocks of bright color, with zigzag rays behind the head.", "y": "2019", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "B25", "t": "Splatter Frankenstein", "s": "People", "g": "frankenstein, monster, movie, character, halloween, splatter, colorful, green, blue, red, sparks, portrait", "d": "Frankenstein's monster in bright colors with sparks flying from a neck bolt and paint splatter all around.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "B26", "t": "Weeping Red Queen", "s": "People", "g": "red queen, queen of hearts, alice in wonderland, playing card, crown, red hair, tear, hearts, purple, portrait, words, we must run as fast as you can", "d": "A Queen of Hearts playing card with spiky red hair and a heart-shaped tear, and the words \"We must run as fast as you can just to stay in the same place\".", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "B27", "t": "Queen with Hearts", "s": "People", "g": "red queen, queen of hearts, alice in wonderland, crown, scepter, red hair, hearts, pink, blue dress, portrait", "d": "The Queen of Hearts holding a gold heart scepter, on a pink background covered in red hearts.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "B28", "t": "Pink Red Queen", "s": "People", "g": "red queen, queen of hearts, alice in wonderland, playing card, crown, pink hair, blue eyeshadow, portrait, words, we must run as fast as we can", "d": "A Queen of Hearts playing card with big pink hair and a gold crown, and the words \"We must run as fast as we can just to stay in the same place\".", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "B29", "t": "Green Hat", "s": "People", "g": "woman, face, portrait, hat, green, blue, blonde, long hair", "d": "A woman with long golden hair and a green and blue hat.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "B30", "t": "Golden Hair", "s": "People", "g": "woman, face, portrait, blonde, gold, short hair, wavy, blue eyes", "d": "A woman with wavy chin-length golden hair and blue eyes.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "B31", "t": "Heart Earrings", "s": "People", "g": "woman, face, portrait, black hair, dark hair, earrings, hearts, brown eyes", "d": "A woman with long dark hair, golden brown eyes and small heart earrings.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "B32", "t": "Blue Hoop Earring", "s": "People", "g": "woman, face, portrait, brown hair, long hair, earring, hoop, blue, brown eyes", "d": "A woman with long light brown hair over one shoulder and a blue hoop earring.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "B33", "t": "Freckled Redhead", "s": "People", "g": "woman, girl, face, portrait, red hair, orange, freckles, blue eyes, bangs", "d": "A face with freckles, blue eyes and shaggy red-orange hair.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "B34", "t": "Striped Sun Hat", "s": "People", "g": "woman, face, portrait, sun hat, stripes, blue, green, yellow, orange background, long hair, summer", "d": "A woman in a wide blue, green and yellow striped sun hat on a golden orange background.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "B35", "t": "Pink Hair", "s": "People", "g": "woman, face, portrait, pink hair, long hair, wavy, unsigned", "d": "A woman with long wavy pink hair and dark eyes.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "B36", "t": "Turquoise Veil", "s": "People", "g": "woman, face, portrait, veil, scarf, turquoise, gold, jewelry, necklace, earrings, blue eyes", "d": "A woman in a turquoise veil with a gold flowered band, a forehead jewel and necklaces.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "B37", "t": "Short Hair", "s": "People", "g": "woman, face, portrait, short hair, pixie cut, spiky, brown, gold, blue eyes", "d": "A face with short, spiky golden brown hair and blue eyes.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "B38", "t": "White Hair", "s": "People", "g": "woman, face, portrait, white hair, lavender, blue background, windblown, red lips", "d": "A woman with windblown white and lavender hair against a soft blue background.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "B39", "t": "Black Bangs", "s": "People", "g": "woman, face, portrait, black hair, bangs, long hair, blue eyes", "d": "A woman with long black hair, straight bangs and blue eyes.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "B40", "t": "Blue Earrings", "s": "People", "g": "woman, face, portrait, black hair, gray, curls, earrings, blue, brown eyes", "d": "A woman with dark hair pulled back, loose curls and round blue earrings.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "B41", "t": "Gray Curls", "s": "People", "g": "woman, face, portrait, gray, black and white, curls, curly hair, red lips", "d": "A woman's face in shades of gray with loose curls and bright red lips.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "B42", "t": "Bright Headwrap", "s": "People", "g": "woman, face, portrait, headwrap, head scarf, turban, pattern, orange, red, pink, yellow, necklace", "d": "A woman in a boldly patterned headwrap of orange, pink and yellow, with an orange top and collar necklace.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "B43", "t": "Polka Dot Turban", "s": "People", "g": "woman, face, portrait, turban, headwrap, polka dots, black, white, earring, blue eyes, gray hair", "d": "A woman in a tall black and white polka dot turban with a large black earring and a black top.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "B44", "t": "Lavender Headwrap", "s": "People", "g": "woman, face, portrait, headwrap, head scarf, turban, lavender, purple, orange, pattern, green earrings, jewelry", "d": "A woman in a lavender, pink and orange patterned headwrap with green drop earrings.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "B45", "t": "Blue and Pink Turban", "s": "People", "g": "woman, face, portrait, turban, headwrap, head scarf, blue, pink, turquoise, yellow, colorful, dots", "d": "A woman with a face in many colors, wearing a blue and pink dotted turban.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "B46", "t": "Teal Hair", "s": "People", "g": "woman, face, portrait, teal hair, turquoise, blue, purple, orange, colorful, thick paint, texture, earring, unsigned", "d": "A woman with long teal hair and a purple and orange face, in thick textured paint.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "B47", "t": "Red Hair", "s": "People", "g": "woman, face, portrait, red hair, bright, blue eyes", "d": "A woman with full, bright red hair and blue eyes.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "B48", "t": "Queen of Diamonds", "s": "People", "g": "queen of diamonds, playing card, diamonds, woman, portrait, dots, stripes, pink, green, blue, unsigned", "d": "A Queen of Diamonds playing card with the same woman right side up and upside down, among blue and green dots.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "C1", "t": "Chocolate to Die For", "s": "Food", "g": "chocolate, dessert, cake, candy, ice cream, donuts, person, funny, stripes, yellow, words, chocolate to die for, to die for series", "d": "Someone face down on a table covered in chocolate cakes, candy and dirty plates, with the words \"chocolate to die for\".", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "C2", "t": "Cake to Die For", "s": "Food", "g": "cake, dessert, cupcakes, candles, birthday, person, funny, stripes, yellow, words, cake to die for, to die for series", "d": "Someone face down on a table covered in colorful cakes, with the words \"cake to die for\".", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "C3", "t": "Pie to Die For", "s": "Food", "g": "pie, dessert, woman, chair, plates, black hair, funny, blue, words, pie to die for, to die for series", "d": "A woman slumped in a big blue chair surrounded by pies and stacks of empty plates, with the words \"Pie to die for\".", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "C4", "t": "Shoes to Die For", "s": "People", "g": "shoes, boots, high heels, woman, chair, shelves, shopping, black hair, funny, words, shoes to die for, to die for series", "d": "A woman slumped in a big blue chair among shelves and piles of shoes, with the words \"Shoes to die for\".", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "C5", "t": "Enjoy the Ride", "s": "Animals", "g": "bicycle, bike, dog, puppy, scarf, hat, basket, flag, purple, pink, words, enjoy the ride, i love dogs, whimsical", "d": "A small dog in a polka dot scarf rides on the back of a purple bicycle with an \"I love dogs\" flag and the words \"enjoy the ride\".", "y": "", "z": "12 × 8⅞ in", "w": 12, "h": 8.875},
+{"c": "C6", "t": "Goose Artist", "s": "Animals", "g": "goose, duck, bird, artist, beret, apron, paint brushes, palette, painting, words, lets make art, whimsical", "d": "A white goose in a black beret holds paint brushes and a palette, wearing an apron that says \"Lets make art\".", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "C7", "t": "Be Happy Paint in Blue", "s": "Other", "g": "art supplies, paint tubes, paint brushes, palette, wreath, blue, words, be happy paint, just do it", "d": "A wreath of paint tubes, brushes and a palette on blue, with the words \"Be happy paint\" and \"Just do it!\".", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "C8", "t": "Be Happy Paint in Gray", "s": "Other", "g": "art supplies, paint tubes, paint brushes, palette, wreath, coffee, donuts, gray, words, be happy paint, just do it", "d": "A wreath of paint tubes, brushes, a palette, coffee and donuts on blue-gray, with the words \"Be happy paint\" and \"Just do it!\".", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "C9", "t": "Persimmons and Peppers", "s": "Still life", "g": "persimmons, peppers, fruit, vegetables, food, leaves, table, cloth, orange, red, green, blue, unsigned", "d": "Orange persimmons on a leafy branch with red and green peppers on a blue cloth.", "y": "", "z": "12 × 8⅞ in", "w": 12, "h": 8.875},
+{"c": "C10", "t": "Ruby Pomegranate", "s": "Food", "g": "pomegranate, fruit, seeds, leaves, red, green", "d": "A whole pomegranate and a cut half with leaves and scattered seeds.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "C11", "t": "Strawberry Mint Sundae", "s": "Food", "g": "sundae, ice cream, dessert, mint, strawberry, cherry, wafers, glass, green, pink", "d": "A mint and strawberry ice cream sundae in a glass, with a cherry and two wafer sticks.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "C12", "t": "Cherry Pie Slice", "s": "Food", "g": "pie, cherry, cherries, slice, dessert, crust, red", "d": "A slice of cherry pie with shiny red cherries spilling out.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "C13", "t": "Chocolate Cherry Cake", "s": "Food", "g": "cake, chocolate, cherry, cherries, dessert, drip, plate, brown, red", "d": "A chocolate cake with dripping icing, chocolate decorations and cherries.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "C14", "t": "Macaron Stack", "s": "Food", "g": "macarons, macaroons, cookies, dessert, stack, four, brown, yellow, pink", "d": "A stack of brown, yellow and pink macarons with a fourth leaning against it.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "C15", "t": "Blueberry Cheesecake", "s": "Food", "g": "cheesecake, blueberry, blueberries, slice, dessert, cake, blue, purple", "d": "A slice of cheesecake topped with blueberries and dripping sauce.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "C16", "t": "Cherry Cheesecake", "s": "Food", "g": "cheesecake, cherry, cherries, slice, dessert, cake, red", "d": "A slice of cheesecake topped with red cherries and dripping sauce.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "C17", "t": "Dewy Green Pear", "s": "Food", "g": "pear, fruit, dew, water drops, leaf, green", "d": "A single green pear with a leaf and drops of water on its skin.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "C18", "t": "Blueberry Cupcake", "s": "Food", "g": "cupcake, blueberry, frosting, icing, dessert, cake, purple, lavender, blue", "d": "A cupcake with swirled lavender frosting and a blueberry on top.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "C19", "t": "Pasta and Meatballs", "s": "Food", "g": "pasta, meatballs, ziti, italian, dinner, plate, sauce, cheese, red, blue", "d": "Tube pasta in red sauce with three meatballs on a blue plate, seen from above.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "C20", "t": "Chocolate Cherry Cupcake", "s": "Food", "g": "cupcake, chocolate, cherry, frosting, icing, straws, dessert, cake, pink, brown, red", "d": "A cupcake with pale pink frosting, dripping chocolate, a cherry and two striped straws.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "C21", "t": "Citrus Slices", "s": "Food", "g": "citrus, fruit, oranges, limes, lemons, grapefruit, blood orange, slices, pattern, orange, green, red, yellow", "d": "Overlapping slices of orange, lime, lemon and grapefruit filling the page.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "C22", "t": "Burger Fries and Cola", "s": "Food", "g": "burger, hamburger, cheeseburger, french fries, cola, soda, drink, fast food, lunch", "d": "A cheeseburger with a red box of fries and a tall glass of cola.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "C23", "t": "Pomegranate Branch", "s": "Food", "g": "pomegranate, fruit, seeds, branch, leaves, red, green", "d": "A whole pomegranate and a cut half on a leafy branch.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "C24", "t": "Salt Pepper and Eggplant", "s": "Still life", "g": "salt and pepper, shakers, eggplant, tomatoes, vegetables, food, kitchen, green, red, purple", "d": "Glass salt and pepper shakers behind tomatoes and a purple eggplant, on a green background.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "C25", "t": "Indian Corn", "s": "Food", "g": "corn, indian corn, flint corn, autumn, fall, harvest, thanksgiving, husks, vegetables, blue, red, brown, gold", "d": "Three ears of dried corn in red, blue and brown with golden husks.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "C26", "t": "Hot Dog and Fries", "s": "Food", "g": "hot dog, french fries, ketchup, mustard, fast food, lunch, funny, words, oh no", "d": "A loaded hot dog topped with fries beside a ketchup bottle saying \"Oh no!\".", "y": "", "z": "12 × 8⅞ in", "w": 12, "h": 8.875},
+{"c": "C27", "t": "Garden Carrots", "s": "Food", "g": "carrots, vegetables, garden, five, orange, purple, yellow, green tops", "d": "Five carrots in a row in soft yellow, purple, red and orange with olive green tops.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "C28", "t": "Tomatoes and Shakers", "s": "Still life", "g": "tomatoes, salt and pepper, shakers, vegetables, food, kitchen, red, purple, blue, pink", "d": "Salt and pepper shakers with red tomatoes on a purple and pink background.", "y": "", "z": "12 × 8⅞ in", "w": 12, "h": 8.875},
+{"c": "C29", "t": "Watermelon", "s": "Food", "g": "watermelon, melon, fruit, slice, seeds, summer, green, pink, red", "d": "A slice of watermelon in front of a whole striped one.", "y": "", "z": "12 × 8⅞ in", "w": 12, "h": 8.875},
+{"c": "C30", "t": "Ten Macarons", "s": "Food", "g": "macarons, macaroons, cookies, dessert, stacks, ten, rainbow, colorful, purple, red, blue, green, orange", "d": "Two stacks of five macarons, each a different bright color.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "C31", "t": "Rainbow Carrots", "s": "Food", "g": "carrots, vegetables, garden, five, rainbow, bright, orange, purple, yellow, green tops", "d": "Five bright carrots in a row in red-orange, purple and yellow with green tops.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "C32", "t": "Coffee and Donuts", "s": "Food", "g": "coffee, mug, cup, donuts, doughnuts, sprinkles, chocolate, pink, breakfast, spoon", "d": "A white mug of black coffee with a chocolate donut and a pink sprinkled donut.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "C33", "t": "Popsicle Row", "s": "Food", "g": "popsicles, ice cream bars, dessert, summer, four, chocolate, sprinkles, orange, pink, green", "d": "Four ice cream bars lying sideways, in orange, pink and chocolate, dark chocolate with a bite out, and green with sprinkles.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "C34", "t": "Fruity Popsicles", "s": "Food", "g": "popsicles, dessert, summer, four, fruit, kiwi, chocolate, red white and blue, orange, pink", "d": "Four bright fruit popsicles lying sideways, one of them red, white and blue.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "C35", "t": "Macaron Towers", "s": "Food", "g": "macarons, macaroons, cookies, dessert, stacks, eight, colorful, purple, blue, yellow, red, green, pink, brown", "d": "Two stacks of four macarons side by side in bright colors.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "C36", "t": "Freys Chocolate Shop", "s": "Buildings", "g": "shop, storefront, chocolate, green, bicycle, bench, reading, newspaper, brick, street corner, visitor center, village", "d": "A green chocolate shop on a brick corner, with a bicycle outside and someone reading on a bench.", "y": "", "z": "12½ × 9 in", "w": 12.5, "h": 9},
+{"c": "C37", "t": "Striped Boat Harbor", "s": "Landscapes", "g": "boats, rowboat, harbor, water, sea, village, houses, rocks, hills, red, blue, white stripes", "d": "A blue and white striped boat and red rowboats in a harbor below old stone houses.", "y": "2024", "z": "12 × 8⅞ in", "w": 12, "h": 8.875},
+{"c": "C38", "t": "Village Steps", "s": "Buildings", "g": "village, steps, stairs, street, houses, lanterns, flowers, pots, purple, yellow, orange, colorful", "d": "Purple steps climb between brightly colored village houses with lanterns and pots of pink flowers.", "y": "2024", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "C39", "t": "Lake Theater", "s": "Buildings", "g": "theater, theatre, movie, cinema, marquee, neon sign, night, city, art deco, street, people, lake", "d": "The Lake movie theater at night, with its tall neon sign and glowing marquee.", "y": "", "z": "11¼ × 8¼ in", "w": 8.25, "h": 11.25},
+{"c": "C40", "t": "Garden Wall Fountain", "s": "Landscapes", "g": "garden, fountain, brick wall, face, flowers, tulips, pots, ivy, vines, sky, soft colors", "d": "A stone face fountain on a brick garden wall, beside potted flowers and a tall flower bed.", "y": "", "z": "12 × 8½ in", "w": 12, "h": 8.5},
+{"c": "C41", "t": "Baron of Beef", "s": "Buildings", "g": "pub, restaurant, storefront, sign, blue, door, windows, bicycle, brick, flower boxes, red flowers", "d": "A blue pub front with the sign \"The Baron of Beef\", flower boxes and a bicycle by the door.", "y": "", "z": "12 × 8⅞ in", "w": 12, "h": 8.875},
+{"c": "C42", "t": "Lu Lu Flowers", "s": "Buildings", "g": "flower shop, florist, storefront, sign, butterflies, flowers, pots, windows, brick, tulips, lavender", "d": "A flower shop with the sign \"Lu Lu Flowers\" and rows of potted flowers out front.", "y": "", "z": "12 × 8⅞ in", "w": 12, "h": 8.875},
+{"c": "C43", "t": "Cafe Street", "s": "Buildings", "g": "street, cafe, steak bar, village, seaside, sea, orange, red, blue, brown, lamp post, shops", "d": "A narrow street of bright red and orange buildings with a cafe, leading down to the sea.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
+{"c": "C44", "t": "Carrousel Gourmand", "s": "Buildings", "g": "ice cream, snack stand, paris, carousel, cafe, crepes, popcorn, hot dog, sign, blue sky, clouds, trees", "d": "A decorated snack stand in Paris called \"Carrousel Gourmand\", with a giant ice cream cone on its roof.", "y": "", "z": "12 × 8⅞ in", "w": 12, "h": 8.875},
+{"c": "C45", "t": "Giant Ice Cream Cone", "s": "Buildings", "g": "ice cream, cone, soft serve, stone wall, window, flowers, flag, blue, yellow, shop, street", "d": "A giant ice cream cone stands outside a stone shop with a blue window and hanging flowers.", "y": "", "z": "12 × 8¼ in", "w": 8.25, "h": 12},
+{"c": "C46", "t": "River Grove Library", "s": "Buildings", "g": "library, river grove, public library, building, brick, american flag, plant, windows, sign", "d": "The brick River Grove Public Library with an American flag and a potted plant out front.", "y": "", "z": "12 × 8¼ in", "w": 12, "h": 8.25},
+{"c": "C47", "t": "Chicago with Sailboats", "s": "Buildings", "g": "chicago, skyline, city, sailboats, lake, hot air balloons, go cubs, ferris wheel, bean, skyscrapers", "d": "The Chicago skyline with sailboats on the lake and hot air balloons, one saying \"Go Cubs\".", "y": "", "z": "12 × 8⅞ in", "w": 12, "h": 8.875},
+{"c": "C48", "t": "Pink Skyline", "s": "Buildings", "g": "city, skyline, skyscrapers, pink, blue, purple, black, windows, spire, sunset", "d": "A city skyline in hot pink, blue and black under a soft lavender sky.", "y": "", "z": "12 × 8⅞ in", "w": 12, "h": 8.875},
+{"c": "C49", "t": "Chicago at Night", "s": "Buildings", "g": "chicago, skyline, city, night, stars, lake, reflections, lights, ferris wheel, go cubs, bean, skyscrapers, navy blue", "d": "The Chicago skyline under a starry sky, its lights reflected in the lake and \"Go Cubs\" lit on a building.", "y": "", "z": "12 × 8⅞ in", "w": 12, "h": 8.875},
+{"c": "C50", "t": "Room in the Heart", "s": "Other", "g": "kreterfield, lettering, calligraphy, words, saying, family, houses, hearts, home", "d": "Hand lettering that says \"Kreterfield: Where there is room in the heart there is always room in the house\", around a row of small colorful houses.", "y": "", "z": "9 × 7 in", "w": 7, "h": 9},
+{"c": "C51", "t": "Melon and Citrus", "s": "Still life", "g": "fruit, melon, papaya, lemon, orange, grapefruit, citrus, peel, striped cloth, purple, blue, yellow", "d": "A cut orange melon with whole and peeled citrus fruit on a purple and blue striped cloth.", "y": "", "z": "9½ × 6½ in", "w": 6.5, "h": 9.5},
+{"c": "C52", "t": "Colorful Blocks", "s": "Still life", "g": "blocks, boxes, shapes, cubes, geometric, shadows, orange, purple, red, blue, yellow, green", "d": "Red, blue, white and yellow blocks on an orange surface, casting purple and green shadows.", "y": "", "z": "11¼ × 7 in", "w": 11.25, "h": 7},
+{"c": "C53", "t": "Hollyhocks by Fence", "s": "Flowers", "g": "hollyhocks, flowers, red, pink, fence, picket fence, garden, blue sky, clouds, grass, summer", "d": "Tall red and pink hollyhocks in front of a white picket fence and a blue sky.", "y": "", "z": "9½ × 6½ in", "w": 6.5, "h": 9.5},
+{"c": "C54", "t": "Purple Planter", "s": "Still life", "g": "plant, pot, planter, purple, blue, leaves, green, houseplant, drawing, pink background", "d": "A leafy green plant in a round blue and purple pot, on a soft pink background.", "y": "", "z": "10 × 8 in", "w": 8, "h": 10},
+{"c": "D1", "t": "Pink Woodland Blossoms", "s": "Flowers", "g": "blossoms, pink, woods, branches, green, spring", "d": "Pink blossoms scattered through a misty green woodland.", "y": "", "z": "14 × 11 in", "w": 14, "h": 11},
+{"c": "D2", "t": "Wildflower Meadow", "s": "Flowers", "g": "meadow, wildflowers, tulips, daisies, garden, pink, white, soft", "d": "A soft, hazy field of pink tulips and white daisies.", "y": "", "z": "14 × 11 in", "w": 14, "h": 11},
+{"c": "D3", "t": "Tumbled Striped Mugs", "s": "Still life", "g": "mugs, cups, stripes, blue, green, red, yellow, black background", "d": "A tumble of brightly striped mugs on black.", "y": "", "z": "14 × 10 in", "w": 10, "h": 14},
+{"c": "D4", "t": "Mugs and Spoons", "s": "Still life", "g": "mugs, cups, spoons, green, red, yellow, purple", "d": "Green, red and gold mugs with silver spoons, and colors running down the page.", "y": "", "z": "12¾ × 10½ in", "w": 10.5, "h": 12.75},
+{"c": "D5", "t": "Patterned Mugs", "s": "Still life", "g": "mugs, cups, patterns, stars, green, red, orange, white", "d": "A pile of white mugs with green, red and orange patterns.", "y": "", "z": "14 × 10 in", "w": 10, "h": 14},
+{"c": "D6", "t": "Red Curls", "s": "People", "g": "woman, red hair, curls, portrait, drawing, sketchbook", "d": "A woman with wild red curls, on tan sketchbook paper.", "y": "", "z": "14 × 11 in", "w": 11, "h": 14},
+{"c": "D7", "t": "Painted Bowls", "s": "Still life", "g": "bowls, pottery, painted, green, red, blue, colorful, market", "d": "Rows of brightly painted bowls on an orange cloth.", "y": "", "z": "15 × 11¼ in", "w": 11.25, "h": 15},
+{"c": "D8", "t": "Red House on Pilings", "s": "Buildings", "g": "red house, wharf, pilings, dock, water, harbor, reflections", "d": "A big red building on wooden pilings over the water.", "y": "", "z": "15 × 11¼ in", "w": 15, "h": 11.25},
+{"c": "D9", "t": "Lutz Jewelers with Bare Tree", "s": "Buildings", "g": "jewelers, shop, store, turret, brick, green awning, street corner, lutz", "d": "Lutz Jewelers, a brick corner shop with a pointed turret, beside a bare tree.", "y": "", "z": "15 × 11¼ in", "w": 11.25, "h": 15},
+{"c": "D10", "t": "Lutz Jewelers in Summer", "s": "Buildings", "g": "jewelers, shop, store, turret, brick, green awning, street corner, lutz, summer", "d": "Lutz Jewelers, a brick corner shop with a pointed turret, beside green trees.", "y": "", "z": "15 × 11¼ in", "w": 11.25, "h": 15},
+{"c": "D11", "t": "Box of Crayons", "s": "Still life", "g": "crayons, box, colorful, rainbow, art supplies", "d": "A box of sharp new crayons in every color.", "y": "", "z": "15 × 11¼ in", "w": 15, "h": 11.25},
+{"c": "D12", "t": "Egyptian Headdress", "s": "People", "g": "woman, egyptian, headdress, egypt, blue, gold, portrait", "d": "A woman in a blue and gold striped Egyptian headdress.", "y": "", "z": "15 × 11¼ in", "w": 11.25, "h": 15},
+{"c": "D13", "t": "Thyme and Honey Cafe", "s": "Buildings", "g": "cafe, restaurant, shop, thyme and honey, tree, couple, street, lamp", "d": "A couple outside the Thyme and Honey cafe, with a big tree and flower pots.", "y": "", "z": "15 × 11¼ in", "w": 15, "h": 11.25},
+{"c": "D14", "t": "Eggs and Blue Colander", "s": "Food", "g": "eggs, colander, blue, kitchen, checked cloth", "d": "Three eggs on a blue checked cloth beside a colander.", "y": "", "z": "15 × 11¼ in", "w": 15, "h": 11.25},
+{"c": "D15", "t": "River Grove Station", "s": "Buildings", "g": "train station, river grove, people, waiting, benches, red roof", "d": "People waiting on benches at the River Grove station.", "y": "", "z": "15 × 11¼ in", "w": 15, "h": 11.25},
+{"c": "D16", "t": "Desert Canyon River", "s": "Landscapes", "g": "canyon, desert, river, hills, purple, orange, turquoise", "d": "A turquoise river below striped canyon hills in purple and orange.", "y": "", "z": "15 × 11¼ in", "w": 15, "h": 11.25},
+{"c": "D17", "t": "Lilacs and Tulips", "s": "Flowers", "g": "lilacs, tulips, daffodil, vase, jar, bouquet, orange, purple, pink", "d": "A glass jar of lilacs, tulips and a daffodil, with a cut orange beside it.", "y": "", "z": "15 × 11¼ in", "w": 11.25, "h": 15},
+{"c": "D18", "t": "Tulip Row", "s": "Flowers", "g": "tulips, garden, spring, pink, yellow, orange, leaves", "d": "A row of pink, yellow and orange tulips with long green leaves.", "y": "", "z": "15 × 11¼ in", "w": 15, "h": 11.25},
+{"c": "D19", "t": "Station by the Tracks", "s": "Buildings", "g": "train station, river grove, tracks, people, waiting, red roof, lamps", "d": "The River Grove station seen from the tracks, with people waiting.", "y": "", "z": "15 × 11¼ in", "w": 15, "h": 11.25},
+{"c": "D20", "t": "Red Barn in Snow", "s": "Landscapes", "g": "barn, snow, winter, pine trees, fence, red, sunset", "d": "A red barn under tall pines in the snow, with a wire fence.", "y": "", "z": "15 × 11¼ in", "w": 11.25, "h": 15},
+{"c": "D21", "t": "Black Cat at the Door", "s": "Buildings", "g": "cat, black cat, brick, door, arched windows, snow, old building", "d": "A black cat sitting in front of an old brick building with arched windows.", "y": "", "z": "15 × 11¼ in", "w": 15, "h": 11.25},
+{"c": "D22", "t": "Moonlit Farmhouse", "s": "Landscapes", "g": "farmhouse, night, moonlight, trees, shadows, snow, winter, purple", "d": "A white farmhouse at night, with long tree shadows across the snow.", "y": "", "z": "15 × 11¼ in", "w": 15, "h": 11.25},
+{"c": "E1", "t": "Girl in the Red Hat", "s": "People", "g": "girl, woman, red hat, blue hair, scarf, portrait", "d": "A girl with blue-black hair in a floppy red hat and red scarf.", "y": "", "z": "16 × 12 in", "w": 12, "h": 16},
+{"c": "E2", "t": "Cream and Sugar", "s": "Still life", "g": "cup, saucer, creamer, sugar bowl, spoon, fortune cookie, coffee, tea", "d": "A yellow and blue cup and saucer with a creamer, sugar bowl and fortune cookie.", "y": "", "z": "16 × 12 in", "w": 12, "h": 16},
+{"c": "E3", "t": "Purple Blooms on Black", "s": "Flowers", "g": "purple, lavender, petals, leaves, dark background", "d": "Four purple striped flowers with yellow-green leaves on a dark background.", "y": "", "z": "16 × 12 in", "w": 16, "h": 12},
+{"c": "E4", "t": "Hot Coffee Stand", "s": "Buildings", "g": "coffee, hot chocolate, apple cider, stand, shop, snow, winter, christmas lights, sled, pine trees", "d": "A hot coffee and cider stand with colored lights in deep snow.", "y": "", "z": "16 × 12 in", "w": 16, "h": 12},
+{"c": "E5", "t": "White Coneflowers", "s": "Flowers", "g": "coneflowers, daisies, white, garden, green", "d": "White coneflowers nodding over a dark green garden.", "y": "", "z": "16 × 12 in", "w": 16, "h": 12},
+{"c": "E6", "t": "Autumn Hillside", "s": "Landscapes", "g": "autumn, fall, tree, hill, orange, pine trees, rocks", "d": "An orange autumn tree at the top of a sunny green hillside.", "y": "", "z": "16 × 12 in", "w": 16, "h": 12},
+{"c": "E7", "t": "Ice Cream Store in Summer", "s": "Buildings", "g": "ice cream, shop, store, beach, sea, sailboat, boat, summer", "d": "The Ice Cream Store by the water, open for summer, with a boat going by.", "y": "", "z": "16 × 12 in", "w": 16, "h": 12},
+{"c": "E8", "t": "Blue Vase and Straw Hat", "s": "Still life", "g": "vase, straw hat, books, flowers, ribbon, blue, lace", "d": "A blue vase of wildflowers with a straw hat resting on books.", "y": "", "z": "16 × 12 in", "w": 12, "h": 16},
+{"c": "E9", "t": "Pink Lilies", "s": "Flowers", "g": "lily, lilies, pink, stargazer, green leaves", "d": "Two big pink lilies against green leaves.", "y": "", "z": "16 × 12 in", "w": 12, "h": 16},
+{"c": "E10", "t": "Red Tulips on Lace", "s": "Flowers", "g": "tulips, red, lace, tablecloth, spring", "d": "Red tulips lying on a white lace cloth.", "y": "", "z": "16 × 12 in", "w": 16, "h": 12},
+{"c": "E11", "t": "Pink Dahlia", "s": "Flowers", "g": "dahlia, pink, petals, close up", "d": "A pink dahlia close up, filling the page.", "y": "", "z": "16 × 12 in", "w": 12, "h": 16},
+{"c": "E12", "t": "Chinese Lanterns on Pale Blue", "s": "Flowers", "g": "chinese lanterns, physalis, orange, pods, stems, blue", "d": "Three orange Chinese lantern pods on a pale blue background.", "y": "", "z": "16 × 12 in", "w": 12, "h": 16},
+{"c": "E13", "t": "Chinese Lanterns on Blue", "s": "Flowers", "g": "chinese lanterns, physalis, orange, pods, stems, blue", "d": "Three orange Chinese lantern pods on a brighter blue background.", "y": "", "z": "16 × 12 in", "w": 12, "h": 16},
+{"c": "E14", "t": "Rowboats at the Dock", "s": "Landscapes", "g": "boats, rowboats, dock, pier, harbor, water, reflections, turquoise", "d": "Rowboats tied up at a wooden dock on turquoise water.", "y": "", "z": "16 × 12 in", "w": 16, "h": 12},
+{"c": "E15", "t": "Paper Parasols", "s": "Still life", "g": "parasols, umbrellas, paper, japanese, colorful, blossoms", "d": "Rows of bright paper parasols with little white blossoms.", "y": "", "z": "16 × 12 in", "w": 16, "h": 12},
+{"c": "E16", "t": "Thyme and Honey Breakfasts", "s": "Buildings", "g": "cafe, restaurant, shop, thyme and honey, greek, breakfast, couple, street, tree", "d": "A couple outside Thyme and Honey, with breakfast and vegetable signs in the windows.", "y": "", "z": "16 × 12 in", "w": 16, "h": 12},
+{"c": "E17", "t": "Poulbot Shop", "s": "Buildings", "g": "shop, store, poulbot, france, street, flowers, man, shutters", "d": "A man looking in at the Poulbot shop, with flowers over the door.", "y": "", "z": "16 × 12 in", "w": 16, "h": 12},
+{"c": "E18", "t": "Ice Cream Store in Winter", "s": "Buildings", "g": "ice cream, shop, store, beach, sea, snow, winter, moon, geese, night", "d": "The Ice Cream Store closed for winter, with snow, a full moon and geese.", "y": "", "z": "16 × 12 in", "w": 16, "h": 12},
+{"c": "E19", "t": "Texaco and Blue Truck", "s": "Buildings", "g": "texaco, gas station, truck, pickup, blue, dog, vintage", "d": "A blue pickup at an old Texaco station, with a dog in the back.", "y": "", "z": "16 × 12 in", "w": 16, "h": 12},
+{"c": "E20", "t": "Garden Gate and Clothesline", "s": "Buildings", "g": "garden, gate, clothesline, laundry, flowers, stone wall, courtyard, italy", "d": "A stone wall with an iron garden gate, flowers and a line of washing.", "y": "", "z": "16 × 12 in", "w": 12, "h": 16},
+{"c": "E21", "t": "Stacked Cups and Fortune Cookies", "s": "Still life", "g": "cups, stacked, saucer, spoon, fortune cookies, blue, yellow", "d": "Two stacked blue and yellow cups on a saucer with fortune cookies.", "y": "", "z": "16 × 12 in", "w": 12, "h": 16},
+{"c": "E22", "t": "Be Happy Fortune Cookie", "s": "Still life", "g": "cup, saucer, creamer, sugar bowl, spoon, fortune cookie, be happy, stripes", "d": "A striped cup and saucer with a fortune cookie that says Be Happy.", "y": "2024", "z": "16 × 12 in", "w": 16, "h": 12},
+{"c": "F1", "t": "Marsh Sunset", "s": "Landscapes", "g": "sunset, marsh, water, trees, birds, reeds, orange, sky", "d": "An orange sun setting over a marsh, with birds and a dark stand of trees.", "y": "", "z": "20 × 16 in", "w": 16, "h": 20},
+{"c": "F2", "t": "Waterside Village", "s": "Landscapes", "g": "village, water, clouds, pine trees, rocks, shore, houses, blue", "d": "A colorful village across blue water, with pines, rocks and big white clouds.", "y": "", "z": "20 × 16 in", "w": 20, "h": 16},
+{"c": "F3", "t": "Pots on Striped Blanket", "s": "Still life", "g": "pots, clay, blanket, stripes, southwest, fringe, red, yellow", "d": "Three clay pots on a bright striped blanket with white fringe.", "y": "", "z": "20 × 16 in", "w": 16, "h": 20},
+{"c": "F4", "t": "Woman and Hidden Cat", "s": "People", "g": "woman, head wrap, cat, plant, leaves, portrait, green, pink", "d": "A woman in a white head wrap, with a cat looking out from the leaves behind her.", "y": "", "z": "20 × 16 in", "w": 16, "h": 20},
+{"c": "F5", "t": "Chinese Lanterns", "s": "Flowers", "g": "chinese lanterns, vase, stripes, orange, fruit, branches, yellow", "d": "Orange lantern pods in a striped black vase, with an orange and a slice beside it.", "y": "", "z": "20 × 16 in", "w": 16, "h": 20},
+{"c": "F6", "t": "Woodland Path", "s": "Landscapes", "g": "woods, path, trees, flowers, garden, spring, green, pink", "d": "A path through big shady trees, with pink and purple flowers on both sides.", "y": "", "z": "20 × 16 in", "w": 20, "h": 16},
+{"c": "F7", "t": "Rainy Paris Bakery", "s": "Buildings", "g": "paris, bakery, boulanger, fruit stand, rain, umbrella, street, shop, france", "d": "A rainy street with a bakery and a green-awning fruit shop, and people walking by.", "y": "", "z": "20 × 16 in", "w": 20, "h": 16},
+{"c": "F8", "t": "Copper Kettle and Citrus", "s": "Still life", "g": "copper, kettle, teapot, oranges, lemons, grapefruit, citrus, fruit", "d": "A copper kettle with oranges, lemons and cut grapefruit.", "y": "", "z": "20 × 16 in", "w": 20, "h": 16},
+{"c": "F9", "t": "Jug and Grapes", "s": "Still life", "g": "jug, grapes, melon, pear, orange, blue bowl, dried flowers, fruit", "d": "A clay jug and blue dishes with grapes, a melon, a pear and an orange.", "y": "", "z": "20 × 16 in", "w": 20, "h": 16},
+{"c": "F10", "t": "Peppers and Colander", "s": "Food", "g": "peppers, onions, colander, green, vegetables, kitchen", "d": "Green peppers and onions beside an old metal colander on a white cloth.", "y": "", "z": "20 × 16 in", "w": 20, "h": 16},
+{"c": "F11", "t": "Stockpot and Peppers", "s": "Food", "g": "peppers, stockpot, pot, lid, red, yellow, green, vegetables, kitchen", "d": "Red, yellow and green peppers in front of a big metal stockpot.", "y": "", "z": "20 × 16 in", "w": 20, "h": 16},
+{"c": "F12", "t": "Sphinx by Moonlight", "s": "Other", "g": "sphinx, egypt, pyramids, moon, stars, night, steps, water, angel, fantasy", "d": "A sphinx and pyramids under a full moon, with white-haired figures by the water and falling stars.", "y": "", "z": "20 × 16 in", "w": 16, "h": 20},
+{"c": "F13", "t": "Wedding Vase and Feathers", "s": "Still life", "g": "wedding vase, pottery, feathers, southwest, native american, blue, purple", "d": "A two-spouted wedding vase and a round pot, with white feathers on a blue cloth.", "y": "", "z": "20 × 16 in", "w": 16, "h": 20},
+{"c": "F14", "t": "Brick Bungalow", "s": "Buildings", "g": "house, bungalow, brick, porch, tree, garden, home, neighborhood", "d": "A brick bungalow with a front porch, red flowers and a blossoming tree.", "y": "", "z": "18 × 14 in", "w": 18, "h": 14},
+{"c": "F15", "t": "Red Pepper on Plate", "s": "Food", "g": "red pepper, plate, bottle, garlic, knife, green pepper, kitchen, vegetables", "d": "A red pepper on a red and white plate, with a glass bottle, garlic and a knife.", "y": "", "z": "14 × 11 in", "w": 14, "h": 11},
+{"c": "F16", "t": "Red Rock Waterfall", "s": "Landscapes", "g": "waterfall, rocks, trees, red, river, forest, turquoise", "d": "A stepped waterfall between red rocks and red tree trunks, running into turquoise water.", "y": "", "z": "14 × 11 in", "w": 11, "h": 14},
+{"c": "F17", "t": "Blue Turban Portrait", "s": "People", "g": "woman, turban, portrait, blue, yellow, face, head wrap", "d": "A woman in a blue and yellow turban, looking straight ahead.", "y": "", "z": "12 × 9 in", "w": 9, "h": 12},
+{"c": "F18", "t": "Ruby", "s": "Animals", "g": "dog, ruby, brown, curly, doodle, pet, portrait", "d": "Ruby, a curly brown dog, lying down, with the name painted alongside.", "y": "", "z": "14 × 11 in", "w": 11, "h": 14},
+{"c": "G1", "t": "Snowy Silo Farm", "s": "Buildings", "g": "snow, winter, farm, silo, stone buildings, bare tree", "d": "A green silo barn and low stone farm buildings in the snow.", "y": "", "z": "17 × 11¼ in", "w": 17, "h": 11.25},
+{"c": "G2", "t": "Girl with Sun Headband", "s": "People", "g": "girl, braids, headband, sun, beads, portrait", "d": "A girl with long braids, a sun medallion headband and blue beads.", "y": "", "z": "17 × 11 in", "w": 11, "h": 17},
+{"c": "G3", "t": "Corn Pots and Tomatoes", "s": "Food", "g": "corn, tomatoes, pots, gourd, purple, still life, vegetables", "d": "Ears of corn, clay pots and red tomatoes on a purple cloth.", "y": "", "z": "16½ × 13½ in", "w": 13.5, "h": 16.5},
+{"c": "G4", "t": "Little Coral Reef", "s": "Animals", "g": "fish, coral, sea, underwater, ocean", "d": "Small fish swimming around red coral in green and blue water.", "y": "", "z": "15 × 8 in", "w": 8, "h": 15},
+{"c": "G5", "t": "Braids and Straw Hat", "s": "People", "g": "girl, straw hat, braids, bow, portrait", "d": "A girl with braids tied in a red bow, wearing a big straw hat.", "y": "", "z": "13½ × 8½ in", "w": 8.5, "h": 13.5},
+{"c": "G6", "t": "Dream Clean", "s": "Other", "g": "poem, lettering, gnomes, laundry, kids, kitchen, funny", "d": "A hand-lettered poem about keeping house, with two gnomes and a wash tub.", "y": "", "z": "14 × 10 in", "w": 10, "h": 14},
+{"c": "G7", "t": "Three Red Tulips", "s": "Flowers", "g": "tulips, red, flowers, leaves", "d": "Three red tulips with gray-green leaves on pale blue.", "y": "", "z": "17 × 13 in", "w": 13, "h": 17},
+{"c": "G8", "t": "Red Barn and Tall Trees", "s": "Buildings", "g": "barn, silo, trees, summer, farm, field", "d": "A red barn and gray silo behind a row of tall trees in summer.", "y": "", "z": "18 × 14 in", "w": 18, "h": 14},
+{"c": "G9", "t": "Wildflowers on Green", "s": "Flowers", "g": "wildflowers, daisies, bouquet, green, flowers", "d": "A burst of colorful wildflowers on a dark green background.", "y": "", "z": "18 × 14 in", "w": 14, "h": 18},
+{"c": "G10", "t": "Windswept Bare Tree", "s": "Landscapes", "g": "tree, bare, hill, winter, branches", "d": "A bare, spreading tree on a dry hillside.", "y": "", "z": "15½ × 10¼ in", "w": 15.5, "h": 10.25},
+{"c": "G11", "t": "Beach with Sailboats", "s": "Landscapes", "g": "beach, lake, sailboat, gulls, sunbather, waves, summer", "d": "Someone relaxing on a lounge chair at the beach, with gulls and sailboats.", "y": "", "z": "20 × 16 in", "w": 20, "h": 16},
+{"c": "G12", "t": "Happiness Is Homemade", "s": "Food", "g": "kitchen, food, chart, lettering, vegetables, desserts, happiness", "d": "A lettered kitchen chart of favorite foods in little boxes.", "y": "", "z": "20 × 15 in", "w": 15, "h": 20},
+{"c": "G13", "t": "White Barn with Purple Roof", "s": "Buildings", "g": "barn, white barn, purple roof, farm, path", "d": "A white barn with a purple roof at the end of a curving path.", "y": "", "z": "20 × 16 in", "w": 20, "h": 16},
+{"c": "G14", "t": "Teapot on Striped Cloth", "s": "Still life", "g": "teapot, pitcher, oranges, striped cloth, mug, black and white", "d": "A teapot, pitcher, blue mug and peeled oranges on a striped cloth.", "y": "", "z": "20 × 16 in", "w": 16, "h": 20},
+{"c": "G15", "t": "Egyptian Stone Face", "s": "Other", "g": "Egypt, pharaoh, stone face, pyramids, figures, columns", "d": "A carved Egyptian face above a row of cloaked figures, with pyramids behind.", "y": "", "z": "22 × 15 in", "w": 15, "h": 22},
+{"c": "G16", "t": "Man with Feather", "s": "People", "g": "Native American, man, feather, braids, portrait, birds, sunset", "d": "A Native American man with a feather in his hair, against a sunset sky.", "y": "", "z": "21 × 16½ in", "w": 16.5, "h": 21},
+{"c": "G17", "t": "Hallway with Pyramids", "s": "Buildings", "g": "drawing, pencil, hallway, perspective, column, pyramids, exit, black and white", "d": "A perspective drawing of a hallway with a column and small pyramids.", "y": "", "z": "17 × 14 in", "w": 14, "h": 17},
+{"c": "G18", "t": "Charcoal Woods", "s": "Landscapes", "g": "drawing, charcoal, woods, trees, forest, stump, black and white", "d": "A charcoal drawing of a path through old trees.", "y": "", "z": "15¾ × 13½ in", "w": 13.5, "h": 15.75},
+{"c": "G19", "t": "Kopps and Silo", "s": "Buildings", "g": "drawing, charcoal, Kopps, silo, factory, buildings, black and white", "d": "A charcoal drawing of the Kopps building, with a silo and power lines.", "y": "", "z": "16½ × 13 in", "w": 16.5, "h": 13},
+{"c": "G20", "t": "Garden Basket and Wicker Bottle", "s": "Still life", "g": "vegetables, basket, wicker bottle, carrots, gourd, blue jar, oranges", "d": "A basket of garden vegetables, a wicker bottle and a blue jar.", "y": "", "z": "24 × 18 in", "w": 18, "h": 24},
+{"c": "G21", "t": "Queen Playing Card", "s": "People", "g": "playing card, queen, women, glasses, hat, blonde, card", "d": "A playing card queen in glasses and a red hat, with the women's symbol in place of the suit.", "y": "", "z": "24 × 16¾ in", "w": 16.75, "h": 24},
+{"c": "G22", "t": "Stone Bridge over Stream", "s": "Landscapes", "g": "bridge, stream, river, trees, stone, summer", "d": "A stone bridge over a rushing stream, under leafy trees.", "y": "", "z": "24 × 18 in", "w": 24, "h": 18}];
+</script>
+<script>
+// One visitor (person or dog) from a file made by person.py or dog.py. pose(t) moves it to time t, in seconds.
+function makeVisitor(T,d){
+ const raw=(s,A)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new A(u.buffer)};
+ const P=raw(d.p,Int16Array),U=raw(d.uv,Uint16Array),q=raw(d.q,Int16Array),t=raw(d.t,Int16Array),n=d.n,B=d.bones,group=new T.Group(),mats=[];
+ const pos=new Float32Array(n*3),uv=new Float32Array(n*2);for(let i=0;i<n*3;i++)pos[i]=P[i]/1e4;for(let i=0;i<n;i++)for(const k of[0,1])uv[i*2+k]=d.u0[k]+U[i*2+k]/65535*(d.u1[k]-d.u0[k]);
+ const at={position:new T.BufferAttribute(pos,3),normal:new T.BufferAttribute(raw(d.nr,Int8Array),3,true),uv:new T.BufferAttribute(uv,2),skinIndex:new T.BufferAttribute(raw(d.j,Uint8Array),4),skinWeight:new T.BufferAttribute(raw(d.w,Uint8Array),4,true)};
+ const bones=[];for(let i=0;i<B;i++){const b=new T.Bone();group.add(b);bones.push(b)}
+ const sk=new T.Skeleton(bones,bones.map(()=>new T.Matrix4())),done=[];
+ const map=u=>{const x=new T.Texture();x.colorSpace=T.SRGBColorSpace;x.wrapS=x.wrapT=T.RepeatWrapping;x.anisotropy=4;const i=new Image();done.push(new Promise(ok=>{i.onload=()=>{x.image=i;x.needsUpdate=true;ok()};i.onerror=ok}));i.src=u;return x};
+ for(const p of d.parts){const g=new T.BufferGeometry();for(const k in at)g.setAttribute(k,at[k]);g.setIndex(new T.BufferAttribute(raw(p.i,Uint16Array),1));
+  const hair=p.m==='hair',m=new T.MeshLambertMaterial({map:map(d.tex[p.m]),side:hair?T.DoubleSide:T.FrontSide,alphaTest:hair?.4:0});mats.push(m);
+  const o=new T.SkinnedMesh(g,m);o.frustumCulled=false;o.bindMode='attached';o.bind(sk,new T.Matrix4());group.add(o)}
+ // long coats: thin shells of the same dog, each a little farther out, showing only strands
+ if(d.fur){const F=raw(d.fur.l,Uint8Array),g=new T.BufferGeometry(),N=14,curl=d.fur.curl;for(const k in at)g.setAttribute(k,at[k]);g.setIndex(new T.BufferAttribute(raw(d.parts[0].i,Uint16Array),1));g.setAttribute('furl',new T.BufferAttribute(F,1,true));
+  const st=strands(T,curl);
+  for(let i=1;i<=N;i++){const m=new T.MeshLambertMaterial({map:mats[0].map,side:T.FrontSide}),h=i/N;m.onBeforeCompile=s=>{s.uniforms.uH={value:h};s.uniforms.uL={value:d.fur.len*1.3};s.uniforms.uS={value:st};
+    s.vertexShader='attribute float furl;uniform float uH,uL;varying float vF;\n'+s.vertexShader.replace('#include <begin_vertex>','vF=furl;vec3 transformed=position+normalize(normal+vec3(0.,-'+(curl?'.25':'.9')+'*uH*uH,-'+(curl?'.1':'.45')+'*uH))*furl*uL*uH;');
+    s.fragmentShader='uniform float uH;uniform sampler2D uS;varying float vF;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n vec4 f=texture2D(uS,vMapUv*'+(curl?'5.':'9.')+(curl?'+vec2(sin(uH*5.)*.012,cos(uH*5.)*.012)':'')+');if(vF<.03||f.r<uH*uH*.8+.12*uH)discard;diffuseColor.rgb*=mix('+(curl?'.62,1.16':'.66,1.14')+',uH)*(.82+.36*f.g);')};m.customProgramCacheKey=()=>'fur'+curl;mats.push(m);
+   const o=new T.SkinnedMesh(g,m);o.frustumCulled=false;o.bindMode='attached';o.bind(sk,new T.Matrix4());o.userData.shell=1;group.add(o)}}
+ const a=new T.Quaternion(),b=new T.Quaternion();
+ function pose(s){const f=(s*d.fps)%d.keys,k=Math.floor(f),e=f-k,A=k*B,Z=(k+1)%d.keys*B;for(let i=0;i<B;i++){const x=(A+i)*4,y=(Z+i)*4,o=bones[i];a.set(q[x],q[x+1],q[x+2],q[x+3]).normalize();b.set(q[y],q[y+1],q[y+2],q[y+3]).normalize();o.quaternion.copy(a.slerp(b,e));
+   const u=(A+i)*3,v=(Z+i)*3;o.position.set((t[u]+(t[v]-t[u])*e)/1e4,(t[u+1]+(t[v+1]-t[u+1])*e)/1e4,(t[u+2]+(t[v+2]-t[u+2])*e)/1e4)}}
+ pose(0);
+ const shells=group.children.filter(o=>o.userData.shell);
+ return{group,pose,mats,spot([b,x,y,z],to){return group.localToWorld(to.set(x,y,z).applyQuaternion(bones[b].quaternion).add(bones[b].position))},thin(k){shells.forEach((o,i)=>o.visible=i%(k+1)===0)},ready:Promise.all(done),drop(){sk.dispose();for(const m of mats){if(m.map)m.map.dispose();m.dispose()}group.traverse(o=>o.geometry&&o.geometry.dispose())}}}
+
+// A tile of hair ends: red is how tall the strand is, green its shade. Curly coats get little rings instead of points.
+function strands(T,curl){const k='s'+curl;if(strands[k])return strands[k];const n=256,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,n,n);let s=11;const r=()=>(s=s*16807%2147483647)/2147483647;
+ for(let i=0,N=curl?900:5200;i<N;i++){const X=r()*n,Y=r()*n,h=Math.round(90+r()*165),g=Math.round(r()*255),q=curl?3+r()*5:1.1+r()*.9;for(const a of[0,n,-n])for(const b of[0,n,-n]){if(X+a<-9||X+a>n+9||Y+b<-9||Y+b>n+9)continue;x.beginPath();if(curl){x.strokeStyle=`rgb(${h},${g},0)`;x.lineWidth=2.2;x.arc(X+a,Y+b,q,g/40,g/40+4.4);x.stroke()}else{x.fillStyle=`rgb(${h},${g},0)`;x.arc(X+a,Y+b,q,0,7);x.fill()}}}
+ const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;return strands[k]=t}
+// Data: pieces.js (PIECES, starting ROOMS), thumbs.js (THUMBS), pic/<number>.js (one large picture each).
+// The owner's own choices are saved in the database document gallery/rooms and replace the starting ROOMS.
+{
+const $=id=>document.getElementById(id),ART=window.PIECES,by=Object.fromEntries(ART.map(a=>[a.c,a]));
+let TH={},T=null;
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+const COL=/^#[0-9a-f]{6}$/i,FR={oak:'#b98d58',white:'#f4f2ec',black:'#1d1d1f'};
+const size=a=>a.z;
+const num=n=>n===1?'1 painting':n+' paintings';
+
+/* ---------- rooms: cleaned, saved, reloaded ---------- */
+const clean=list=>{const seen=new Set();return(Array.isArray(list)?list:[]).slice(0,40).map((r,i)=>({id:String(r.id||'r'+i),name:String(r.name||'Room').slice(0,40),wall:COL.test(r.wall)?r.wall:'#2f565e',frame:FR[r.frame]?r.frame:'oak',rows:r.rows===1?1:2,hang:(r.hang||[]).filter(c=>by[c]&&!seen.has(c)&&seen.add(c))}))};
+let rooms=clean(window.ROOMS),ref=null,saved='',busy=false,again=false,timer=0,mode='wait';
+const say=t=>$('state').textContent=t;
+function note(){say({wait:'Checking for saved choices…',db:'Your choices save by themselves.',local:'Choices can’t be saved to your account here, so they stay in this browser only.'}[mode])}
+function changed(){stale=true;clearTimeout(timer);if(mode==='wait'){say('Not saved yet: still checking for saved choices.');return}say('Saving…');timer=setTimeout(save,600)}
+async function save(){const s=JSON.stringify(rooms);
+ if(mode==='local'){try{localStorage.setItem('gallery2',s);say('Saved in this browser only.')}catch(e){say('This browser won’t save choices.')}return}
+ if(busy){again=true;return}busy=true;
+ try{await ref.set({rooms:JSON.parse(s)});saved=s;say('Saved.')}catch(e){say('That change wasn’t saved. Check your connection and change something again.')}
+ busy=false;if(again){again=false;save()}}
+function take(list){const r=clean(list);if(!r.length)return;const s=JSON.stringify(r);if(s===JSON.stringify(rooms))return;rooms=r;stale=true;pr=Math.min(pr,rooms.length-1);if(view==='pick')picks();else if(view==='show')slides();else if(view==='walk'&&ready){rebuild()}}
+function local(){if(mode==='db')return;mode='local';try{const s=localStorage.getItem('gallery2');if(s)take(JSON.parse(s))}catch(e){}note()}
+if(window.PUBLIC)document.querySelector('nav [data-v=pick]').remove(); // the public copy has fixed rooms: nothing to choose, nothing to save
+else (async()=>{let db=null;const slow=setTimeout(()=>{if(mode==='wait')say('Saved choices can’t be reached yet. Changes made now won’t be kept.')},10000);
+ try{db=window.claude&&window.claude.use?await window.claude.use('db'):null}catch(e){}
+ if(!db){clearTimeout(slow);local();return}
+ ref=db.doc('gallery/rooms');
+ ref.onSnapshot(s=>{if(s.metadata.fromCache||s.metadata.hasPendingWrites)return;clearTimeout(slow);const first=mode!=='db';mode='db';
+  if(first)note();if(s.exists&&!busy&&!again&&(first||JSON.stringify(clean(s.data().rooms))!==saved)){clearTimeout(timer);take(s.data().rooms)}},()=>{clearTimeout(slow);local()})})();
+
+/* ---------- pictures ---------- */
+const got={},waiting={};
+window.PICTURE=(c,u)=>{got[c]=u};
+const picture=c=>got[c]?Promise.resolve(got[c]):waiting[c]||(waiting[c]=new Promise((ok,no)=>{const s=el('script',{src:'pic/'+c+'.js'});s.onload=()=>{s.remove();delete waiting[c];got[c]?ok(got[c]):no(Error(c))};s.onerror=()=>{s.remove();delete waiting[c];no(Error(c))};document.head.append(s)}));
+
+/* ---------- views ---------- */
+let view='walk',stale=true,ready=false;
+function show(v){view=v;if(v!=='show')playing(false);for(const s of['walk','show','all','pick'])$(s).hidden=s!==v;
+ for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',b.dataset.v===v);
+ if(v==='walk'){if(ready){fit();if(stale)rebuild();fit()}}else if(v==='show')slides();else if(v==='all')list();else picks()}
+for(const b of document.querySelectorAll('nav button'))b.onclick=()=>show(b.dataset.v);
+const find=(a,q)=>{const text=(a.c+' '+a.t+' '+a.s+' '+a.g+' '+a.y).toLowerCase().split(/[^a-z0-9]+/);return q.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).every(w=>text.some(x=>x.startsWith(w)))};
+const roomOf=c=>rooms.findIndex(r=>r.hang.includes(c));
+$('f').append(el('option',{value:'',textContent:'All subjects'}),...[...new Set(ART.map(a=>a.s))].sort().map(s=>el('option',{value:s,textContent:s})));
+function list(){const r=ART.filter(a=>(!$('f').value||a.s===$('f').value)&&find(a,$('q').value));$('n').textContent=num(r.length);
+ $('g').replaceChildren(...r.map(a=>{const k=roomOf(a.c);return el('div',{},el('button',{className:'pic',ariaLabel:'See '+a.t+' up close',onclick:()=>zoom(a)},el('img',{src:TH[a.c],alt:'',loading:'lazy'})),el('h3',{textContent:a.t}),el('p',{textContent:[a.c,size(a),a.y].filter(Boolean).join(' · ')}),el('p',{textContent:k<0?'Not hanging':'In '+rooms[k].name}))}))}
+$('q').oninput=$('f').onchange=list;
+
+/* ---------- slide show: every painting, in the order of the rooms, then any that aren't hanging ---------- */
+let line=[],si=0,play=0,token=0,on=false,awake=null;
+const HOLD=6000;
+function slides(){const c=line[si]&&line[si].c,h=rooms.flatMap(r=>r.hang);line=[...h.map(c=>by[c]),...ART.filter(a=>!h.includes(a.c))];si=Math.max(0,line.findIndex(a=>a.c===c));slide()}
+function slide(){const a=line[si],me=++token,i=$('si'),n=line.length;clearTimeout(play);
+ $('st').textContent=a.t;$('ss').textContent=[(si+1)+' of '+n,a.c,size(a),a.y].filter(Boolean).join(' · ');
+ $('sback').disabled=!si;$('snext').textContent=si===n-1?'Start over':'Next';
+ i.alt=a.d||a.t;const small=TH[a.c];if(!got[a.c]){if(small)i.src=small;else i.removeAttribute('src')}
+ const next=()=>{if(me===token&&on)play=setTimeout(()=>{if(document.hidden||$('d').open)return next();move(1)},HOLD)};
+ limit(picture(a.c),15000).then(u=>{if(me!==token)return;i.src=u;const b=line[si+1];if(b)picture(b.c).catch(()=>{});
+  // a phone shouldn't have to hold all the large pictures at once
+  const near=new Set(line.slice(Math.max(0,si-3),si+3).map(x=>x.c));for(const c of Object.keys(got))if(!near.has(c))delete got[c];
+ }).catch(()=>{if(me===token)$('ss').textContent+=small?' · showing the small picture, the large one didn’t load':' · this picture didn’t load'}).then(next)}
+const move=d=>{si=(si+d+line.length)%line.length;slide()};
+function playing(x){if(x===on)return;on=x;$('play').textContent=on?'Pause':'Play';$('play').setAttribute('aria-label',on?'Pause the slide show':'Play the slide show by itself');$('cap').setAttribute('aria-live',on?'off':'polite');
+ clearTimeout(play);if(on)slide();
+ // keep the phone's screen on while it plays, where the browser allows that
+ if(on&&navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{if(on)awake=w;else w.release()}).catch(()=>{});else if(awake){awake.release().catch(()=>{});awake=null}}
+$('snext').onclick=()=>move(1);$('sback').onclick=()=>{if(si)move(-1)};$('play').onclick=()=>playing(!on);
+{const s=$('stage');let p=null,swiped=false;
+ s.onpointerdown=e=>{swiped=false;p=e.isPrimary?{x:e.clientX,y:e.clientY}:null};s.onpointercancel=()=>p=null;
+ s.onpointerup=e=>{if(!p||!e.isPrimary)return;const x=e.clientX-p.x,y=e.clientY-p.y;p=null;if(Math.abs(x)<40||Math.abs(x)<Math.abs(y)*1.3)return;swiped=true;if(x<0)move(1);else if(si)move(-1)};
+ s.ondragstart=e=>e.preventDefault();s.onclick=()=>{if(swiped){swiped=false;return}playing(false);zoom(line[si])}}
+document.addEventListener('keydown',e=>{if(view!=='show'||$('d').open||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='ArrowRight'){e.preventDefault();move(1)}else if(e.key==='ArrowLeft'){e.preventDefault();if(si)move(-1)}});
+
+let pr=0;
+function picks(){const r=rooms[pr],go=f=>()=>{f();changed();picks()};
+ $('chips').replaceChildren(...rooms.map((x,i)=>{const b=el('button',{onclick:()=>{pr=i;picks()}},el('i'),x.name+' ('+x.hang.length+')');b.style.setProperty('--c',x.wall);b.setAttribute('aria-pressed',i===pr);return b}),
+  el('button',{textContent:'Add a room',onclick:go(()=>{rooms.push({id:'r'+Date.now(),name:'New room',wall:'#2f565e',frame:'oak',rows:2,hang:[]});pr=rooms.length-1})}));
+ if(document.activeElement!==$('rn'))$('rn').value=r.name;$('rc').value=r.wall;$('rf').value=r.frame;$('rs').value=r.rows;
+ $('del').disabled=r.hang.length>0||rooms.length<2;$('del').title=r.hang.length?'Take the paintings down first':'';
+ $('oh').textContent=r.hang.length?num(r.hang.length)+' hanging in '+r.name:'Nothing is hanging in '+r.name+' yet';
+ const B=(t,l,f,dis,w)=>el('button',{textContent:t,ariaLabel:l,onclick:go(f),disabled:!!dis,className:w?'w':''}),card=(a,sub,...b)=>el('div',{},el('img',{src:TH[a.c],alt:'',loading:'lazy'}),el('b',{},a.t,el('small',{textContent:sub})),el('span',{},...b));
+ $('on').replaceChildren(...r.hang.map((c,i)=>{const a=by[c],mv=d=>()=>{r.hang.splice(i,1);r.hang.splice(i+d,0,c)};
+  return card(a,c,B('←','Move '+a.t+' earlier',mv(-1),!i),B('Take down','Take down '+a.t,()=>r.hang.splice(i,1),false,true),B('→','Move '+a.t+' later',mv(1),i===r.hang.length-1))}));
+ const o=ART.filter(a=>!r.hang.includes(a.c)&&($('pf').value==='all'||roomOf(a.c)<0)&&find(a,$('pq').value));
+ $('off').replaceChildren(...o.map(a=>{const k=roomOf(a.c);return card(a,a.c+(k<0?'':' · in '+rooms[k].name),B(k<0?'Hang here':'Move here',(k<0?'Hang ':'Move ')+a.t+' here',()=>{if(k>=0)rooms[k].hang=rooms[k].hang.filter(x=>x!==a.c);r.hang.push(a.c)},false,true))}));
+ if(!o.length)$('off').append(el('p',{textContent:$('pq').value?'No paintings match that search.':'Every painting is hanging somewhere.'}))}
+$('pq').oninput=$('pf').onchange=()=>picks();
+$('rn').oninput=()=>{rooms[pr].name=$('rn').value.trim()||'Room';changed();picks()};
+$('rc').onchange=()=>{rooms[pr].wall=$('rc').value;changed();picks()};
+$('rf').onchange=()=>{rooms[pr].frame=$('rf').value;changed()};
+$('rs').onchange=()=>{rooms[pr].rows=+$('rs').value;changed()};
+$('del').onclick=()=>{rooms.splice(pr,1);pr=Math.max(0,pr-1);changed();picks()};
+$('see').onclick=()=>{const i=pr;show('walk');if(ready)jump(i)};
+
+/* ---------- up close ---------- */
+let cur=null;
+function mag(on){const b=$('big'),i=$('im');b.classList.toggle('in',on);i.style.width=on?Math.max(b.clientWidth*2,1600)+'px':'';$('mag').textContent=on?'Zoom out':'Zoom in';
+ if(on){b.scrollLeft=(b.scrollWidth-b.clientWidth)/2;b.scrollTop=(b.scrollHeight-b.clientHeight)/2}}
+function zoom(a){cur=a;const i=$('im');i.src=got[a.c]||TH[a.c];i.alt=a.d||a.t;i.style.height='100%';i.style.objectFit='contain';$('dt').textContent=a.t+' · '+a.c;$('wal').hidden=roomOf(a.c)<0||view==='walk'||!R;$('d').showModal();mag(false);
+ picture(a.c).then(u=>{if(cur===a)i.src=u}).catch(()=>{if(cur===a)$('dt').textContent=a.t+' (the large picture didn’t load)'})}
+$('mag').onclick=$('im').onclick=()=>{const on=!$('big').classList.contains('in');$('im').style.height=on?'auto':'100%';mag(on)};
+$('shut').onclick=()=>$('d').close();$('d').onclose=()=>cur=null;
+$('wal').onclick=()=>{const c=cur.c;$('d').close();show('walk');const i=spots.findIndex(s=>s.a.c===c);if(ready&&i>=0)blink(()=>visit(i,true))};
+
+/* ---------- Mom's house: which of its rooms each group of paintings hangs in, and what those rooms look like ----------
+   build.py puts this file inside gallery.js.
+   Rooms Ken adds later get PLAIN: the living room's walls and floor without its stairs. */
+const IN={animals:'living',food:'kitchen',country:'family',flowers:'bedroom',faces:'upstairs',woods:'cedar',streets:'basement'};
+const OAK='#c98f4b',CAB='#a4672a',BROWN='#7c3f1c',CREAM='#f6f2e7',GRAY='#8b9395',BRASS='#b8903f',RED='#a84c3b';
+// H height, n/s: wall kept free of paintings at the north and south ends [west, east], floor, trim colors, how the walls are painted
+const PLAIN={place:'',H:2.85,n:[.2,.2],s:[.2,.2],floor:'honey',base:CREAM,frame:CREAM,rug:'#7a3b3b',bench:1,plants:[['tree',-2.5,.5,.4],['snake',2.55,.45,1]],light:'dome'};
+const STYLE={
+ living:{...PLAIN,place:'Living room',n:[.4,1.2],s:[1.9,.3],rug:'#8a3f38',plants:[['snake',-2.6,-.45,1]],light:'none'},
+ kitchen:{...PLAIN,place:'Kitchen',n:[2.2,1.75],floor:'tile',rug:0,bench:0,plants:[],light:'darkfan',frame:CREAM},
+ family:{...PLAIN,place:'Family room',n:[1.75,1.85],floor:'pale',base:OAK,frame:OAK,wood:1,rail:OAK,low:RED,rug:'#35565c',plants:[['tree',2.5,.5,2.2]],light:'darkfan',sky:1,paint:'half'},
+ bedroom:{...PLAIN,place:'Bedroom',n:[1.7,.3],rug:'#6b5475',plants:[['stand',-2.6,-.45,.3]],light:'whitefan'},
+ upstairs:{...PLAIN,place:'Upstairs room',H:3.1,side:2.52,flat:1.25,n:[.3,2],floor:'carpet',frame:BROWN,wood:1,rug:0,plants:[['tree',2.45,.55,1.2]],light:'whitefan',paint:'grooves'},
+ cedar:{...PLAIN,place:'Cedar room',H:2.9,side:2.45,flat:.75,n:[.75,1.1],floor:'carpet',base:BROWN,frame:BROWN,wood:1,rug:0,bench:0,plants:[],light:'dome',paint:'cedar',roof:'cedar'},
+ basement:{...PLAIN,place:'Basement',n:[1.5,2.1],floor:'gray',base:GRAY,frame:GRAY,rail:GRAY,low:'#eceeed',rug:'#3f5f57',plants:[['snake',-2.6,-.45,1]],light:'tube',paint:'brick'}};
+const styleOf=r=>STYLE[IN[r.id]]||PLAIN;
+const called=r=>styleOf(r).place||r.name,full=r=>styleOf(r).place?styleOf(r).place+': '+r.name:r.name;
+
+/* ---------- wall coverings, drawn into the wall's own picture before the light ---------- */
+const COVER={
+ grooves(x,cw,ch,k){let u=0,i=0;while(u<cw){x.fillStyle='rgba(70,60,40,.28)';x.fillRect(u,0,1.6,ch);x.fillStyle='rgba(255,255,255,.4)';x.fillRect(u+1.6,0,1.2,ch);u+=k*[.2,.1,.27,.15,.23][i++%5]}},
+ half(x,cw,ch,k){x.fillStyle=RED;x.fillRect(0,ch-.57*k,cw,.57*k)},
+ brick(x,cw,ch,k){COVER.grooves(x,cw,ch-.57*k,k);const y0=ch-.57*k;x.fillStyle='#e9ebea';x.fillRect(0,y0,cw,.57*k);const bh=.068*k,bw=.21*k;for(let r=0;y0+r*bh<ch;r++)for(let u=-(r%2)*bw/2;u<cw;u+=bw){const y=y0+r*bh,v=(Math.sin(u*12.9+r*78.2)*43758.5)%1;x.fillStyle=`rgba(90,100,105,${.03+Math.abs(v)*.09})`;x.fillRect(u,y,bw-1.5,bh-1.5);x.fillStyle='rgba(80,90,95,.34)';x.fillRect(u,y+bh-1.6,bw,1.6);x.fillRect(u+bw-1.6,y,1.6,bh);x.fillStyle='rgba(255,255,255,.7)';x.fillRect(u,y,bw-2,1)}},
+ cedar(x,cw,ch,k){let s=5;const r=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<cw*.9;i++){const u=r()*cw,a=.04+r()*.12,b=r()*7;x.strokeStyle=r()<.72?`rgba(74,30,8,${a})`:`rgba(255,196,120,${a})`;x.lineWidth=.6+r()*2.2;x.beginPath();x.moveTo(u,0);x.bezierCurveTo(u+b,ch*.3,u-b,ch*.7,u+b*.5,ch);x.stroke()}
+  for(let i=0;i<cw/(k*.5);i++){const u=r()*cw,v=r()*ch;for(let q=4;q>0;q--){x.fillStyle=`rgba(60,24,8,${.1+.05*(4-q)})`;x.beginPath();x.ellipse(u,v,q*1.3,q*2,0,0,7);x.fill()}}
+  for(let u=k*.02;u<cw;u+=k*.61){x.fillStyle='rgba(50,18,4,.6)';x.fillRect(u,0,2,ch);x.fillStyle='rgba(255,200,130,.25)';x.fillRect(u+2,0,1.5,ch)}}};
+function homeWall(w,p,st,bare){const k=Math.min(150,4096/w.len),H=st.H,color=p.r.wall;return tex(Math.round(w.len*k),Math.round(H*k),(x,cw,ch)=>{
+ x.fillStyle=color;x.fillRect(0,0,cw,ch);if(st.paint)COVER[st.paint](x,cw,ch,k);
+ // kitchen: small stone tiles behind the counters
+ for(const[a,b]of w.tiles||[]){const y0=ch-1.46*k,y1=ch-.9*k,X0=(a+w.len/2)*k,X1=(b+w.len/2)*k;x.fillStyle='#e6dcc0';x.fillRect(X0,y0,X1-X0,y1-y0);const th=.085*k,tw=.17*k;for(let r=0;y0+r*th<y1;r++)for(let u=X0-(r%2)*tw/2;u<X1;u+=tw){x.fillStyle=`rgba(120,95,50,${.05+Math.abs(Math.sin(u*3.7+r*5.1))*.13})`;const l=Math.max(u,X0);x.fillRect(l,y0+r*th,Math.min(u+tw,X1)-l-1.4,th-1.4)}const g=x.createLinearGradient(0,y0,0,y1);g.addColorStop(0,'rgba(255,250,228,.85)');g.addColorStop(1,'rgba(255,250,228,0)');x.fillStyle=g;x.fillRect(X0,y0,X1-X0,y1-y0)}
+ if(bare)return; // the light comes from the room's own worked-out light instead
+ // daylight: a touch brighter in the middle, soft shade in the corners and along the ceiling and floor
+ const shade=(x0,y0,x1,y1,a)=>{const g=x.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,`rgba(58,40,18,${a})`);g.addColorStop(.35,`rgba(58,40,18,${a*.36})`);g.addColorStop(1,'rgba(58,40,18,0)');x.fillStyle=g;x.fillRect(0,0,cw,ch)};
+ x.fillStyle='rgba(58,40,18,.05)';x.fillRect(0,0,cw,ch);shade(0,0,k*1.1,0,.2);shade(cw,0,cw-k*1.1,0,.2);shade(0,0,0,k*.7,.17);shade(0,ch,0,ch-k*.6,.17);
+ for(const s of w.list){const cx=(s.x+w.len/2)*k,cy=(H-s.y)*k,[ow,oh]=outer(s.a);x.save();x.shadowColor='rgba(40,24,8,.6)';x.shadowBlur=.08*k;x.shadowOffsetY=.05*k;x.fillStyle='rgba(40,24,8,.6)';x.fillRect(cx-ow/2*k,cy-oh/2*k,ow*k,oh*k);x.restore()}})}
+
+/* ---------- floors ---------- */
+const FLOOR={honey:[1.6,3.2,.8],pale:[1.6,3.2,.8],gray:[1.8,3.6,.86],tile:[1.32,1.32,.84],lino:[1.2,1.2,.92],carpet:[1,1,1]};
+function planks(rnd,n,tone,long=1){return tex(1024,2048,(x,w,h)=>{const bw=w/n;for(let i=0;i<n;i++){let y=0;while(y<h){let l=(420+rnd()*700)*long;if(h-y-l<300)l=h-y;const X=i*bw;x.save();x.beginPath();x.rect(X,y,bw,l);x.clip();x.fillStyle=tone(rnd());x.fillRect(X,y,bw,l);const cx=X+bw*(.2+rnd()*.6),off=rnd()*l,arch=n<14&&rnd()<.5;
+  for(let j=0;j<Math.round(200/n)+6;j++){const u=rnd()*2-1,gx=cx+u*bw;x.strokeStyle=rnd()<.75?`rgba(92,52,18,${.05+rnd()*.13})`:`rgba(255,240,205,${.05+rnd()*.12})`;x.lineWidth=.7+rnd()*1.8;x.beginPath();if(arch&&Math.abs(u)<.5){const r=Math.abs(u)*bw*.8+3;x.ellipse(cx,y+off,r,r*9,0,Math.PI,2*Math.PI)}else{x.moveTo(gx,y);x.bezierCurveTo(gx+rnd()*6-3,y+l/3,gx+rnd()*6-3,y+l*.66,gx+rnd()*4-2,y+l)}x.stroke()}
+  x.restore();x.fillStyle='rgba(70,34,8,.5)';x.fillRect(X,y+l-1.6,bw,1.6);y+=l}x.fillStyle='rgba(70,34,8,.42)';x.fillRect(i*bw-.7,0,1.5,h)}})}
+const floors={};
+function floorOf(kind){if(floors[kind])return floors[kind];let s=77;const rnd=()=>(s=s*16807%2147483647)/2147483647;const t=
+ kind==='honey'?planks(rnd,22,v=>`hsl(${32+v*4} ${58+v*8}% ${58+v*9}%)`):kind==='pale'?planks(rnd,20,v=>`hsl(${32+v*4} ${40+v*8}% ${69+v*8}%)`):kind==='gray'?planks(rnd,10,v=>`hsl(${24+v*10} ${6+v*4}% ${60+v*10}%)`,1.3):
+ kind==='tile'?tex(512,512,(x,w)=>{const q=w/4;for(let i=0;i<4;i++)for(let j=0;j<4;j++){const v=rnd();x.fillStyle=`hsl(40 ${8+v*5}% ${87+v*5}%)`;x.fillRect(i*q,j*q,q,q);for(let n=0;n<7;n++){x.fillStyle=`rgba(150,140,120,${rnd()*.07})`;x.beginPath();x.ellipse(i*q+rnd()*q,j*q+rnd()*q,rnd()*30,rnd()*12,rnd()*3,0,7);x.fill()}x.strokeStyle='#8f8b84';x.lineWidth=3;x.strokeRect(i*q,j*q,q,q)}}):
+ kind==='lino'?tex(512,512,(x,w)=>{x.fillStyle='#d6bd86';x.fillRect(0,0,w,w);for(let i=0;i<2600;i++){x.fillStyle=['#b8955a55','#efe0b455','#8a6a3a44'][i%3];x.beginPath();x.arc(rnd()*w,rnd()*w,1+rnd()*5,0,7);x.fill()}x.strokeStyle='#a88a5266';x.lineWidth=2;for(let i=0;i<4;i++)for(let j=0;j<4;j++)x.strokeRect(i*128,j*128,128,128)}):
+ tex(512,512,(x,w)=>{x.fillStyle='#a5a29f';x.fillRect(0,0,w,w);for(let i=0;i<26000;i++){x.fillStyle=['#8d8a88','#b9b6b2','#9c9a99','#c4c0ba','#85838a'][i%5]+'90';x.fillRect(rnd()*w,rnd()*w,3,2)}});
+ t.wrapS=t.wrapT=T.RepeatWrapping;return floors[kind]=t}
+function homeLight(N,color,p,st){const top=p.z0-N;return tex(384,Math.round(384*N/W),(x,w,h)=>{const k=w/W;let g;
+ for(const[x0,y0,x1,y1]of[[0,0,1,0],[w,0,w-1,0],[0,0,0,1],[0,h,0,h-1]]){g=x.createLinearGradient(x0,y0,x0+(x1-x0)*k*.9,y0+(y1-y0)*k*.9);g.addColorStop(0,'rgba(40,20,4,.42)');g.addColorStop(.25,'rgba(40,20,4,.17)');g.addColorStop(1,'rgba(40,20,4,0)');x.fillStyle=g;x.fillRect(0,0,w,h)}
+ // sun through the windows
+ for(const s of p.suns){const X=(s.x+W/2)*k,Y=(s.z-top)*k,n=s.slats?7:1;x.save();x.filter='blur('+(s.slats?1.2:2.5)+'px)';for(let i=0;i<n;i++){const a=s.near+(s.far-s.near)*i/n,b=s.near+(s.far-s.near)*(i+(n>1?.55:1))/n,q=(d,e)=>[X+(s.nx*d+s.nz*(e+d*.35))*k,Y+(s.nz*d-s.nx*(e+d*.35))*k];x.fillStyle='rgba(255,247,222,'+(s.a||.5)+')';x.beginPath();x.moveTo(...q(a,-s.w/2));x.lineTo(...q(a,s.w/2));x.lineTo(...q(b,s.w/2));x.lineTo(...q(b,-s.w/2));x.fill()}x.restore()}
+ if(st.sky)for(const[a,b]of skies(p)){x.save();x.filter='blur('+Math.round(k*.25)+'px)';x.fillStyle='rgba(255,250,236,.3)';x.fillRect((W/2-.6)*k,(b-top)*k,1.2*k,(a-b)*k);x.restore()}})}
+const skies=p=>{const m=p.mid;return[[m+1.9,m+.75],[m-.75,m-1.9]]};
+
+/* ---------- glass and other pictured surfaces share one sheet, wood shares one grain: two more shapes to draw per room, however much is in it ---------- */
+function sheet(){let s=31;const r=()=>(s=s*16807%2147483647)/2147483647;return tex(2048,1024,(x)=>{const cell=(i,f)=>{x.save();x.translate(i%4*512,Math.floor(i/4)*512);x.beginPath();x.rect(0,0,512,512);x.clip();f();x.restore()},R=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a,b,w,h)};
+ // 0 across the street, overexposed like a sunny day seen from indoors
+ cell(0,()=>{let g=x.createLinearGradient(0,0,0,300);g.addColorStop(0,'#e3f0fa');g.addColorStop(1,'#fbfdff');x.fillStyle=g;x.fillRect(0,0,512,512);x.filter='blur(3px)';for(const[a,w,c,f]of[[-30,190,'#c9a795','#a9a4a2'],[200,170,'#d3b9a4','#8f8f96'],[400,170,'#c4a08e','#a3a0a0']]){R(c,a,215,w,120);x.fillStyle=f;x.beginPath();x.moveTo(a-14,218);x.lineTo(a+w*.45,142);x.lineTo(a+w+14,218);x.fill();R('#eef4f8',a+22,245,50,46);R('#8d6a5a',a+w*.55,245,30,86)}
+  R('#cfe0b4',0,330,512,40);R('#e4e2dc',0,366,512,12);R('#c9cbcd',0,378,512,62);R('#e8e6e0',0,440,512,14);R('#c2dba0',0,454,512,60);x.strokeStyle='#a99a8c';x.lineCap='round';const br=(a,b,l,t,w)=>{if(w<1)return;const c=a+Math.cos(t)*l,d=b+Math.sin(t)*l;x.lineWidth=w;x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke();br(c,d,l*.76,t-.42-r()*.2,w*.62);br(c,d,l*.74,t+.36+r()*.2,w*.62)};br(120,372,110,-1.55,15);br(430,372,90,-1.6,12)});
+ cell(1,()=>{const g=x.createLinearGradient(0,0,512,512);g.addColorStop(0,'#f7fbff');g.addColorStop(1,'#e6eef6');x.fillStyle=g;x.fillRect(0,0,512,512);for(let y=0;y<512;y+=16){R('rgba(120,136,152,.42)',0,y,512,2.5);R('rgba(255,255,255,.9)',0,y+3,512,5)}for(const a of[120,392])R('rgba(130,140,150,.4)',a,0,3,512)});
+ // 2 front door glass: clear bevels and a flower in black leading, arched, on the door's own cream
+ const arch=(m)=>{x.beginPath();x.moveTo(m,512-m);x.lineTo(m,190);x.ellipse(256,190,256-m,190-m,0,Math.PI,2*Math.PI);x.lineTo(512-m,512-m);x.closePath()};
+ cell(2,()=>{R('#e9dab9',0,0,512,512);arch(14);x.fillStyle='#fff9e8';x.fill();arch(30);x.save();x.clip();let g=x.createLinearGradient(0,0,512,512);g.addColorStop(0,'#eef5f8');g.addColorStop(.5,'#cfdfe6');g.addColorStop(1,'#f5faf6');x.fillStyle=g;x.fillRect(0,0,512,512);x.strokeStyle='#3b3a36';x.lineWidth=6;for(const u of[90,256,422]){x.beginPath();x.moveTo(u,0);x.lineTo(u,512);x.stroke()}for(const v of[120,250,390]){x.beginPath();x.moveTo(0,v);x.lineTo(512,v);x.stroke()}
+  x.fillStyle='#f4fafa';x.beginPath();x.ellipse(256,265,120,165,0,0,7);x.fill();x.stroke();for(const[a,b,c,d,e]of[[256,190,40,58,'#e6cf7c'],[205,250,52,30,'#cfe0c0'],[307,250,52,30,'#cfe0c0'],[256,320,34,62,'#e6cf7c'],[256,255,24,24,'#d9a441']]){x.fillStyle=e;x.beginPath();x.ellipse(a,b,c,d,0,0,7);x.fill();x.stroke()}x.restore();arch(26);x.lineWidth=9;x.strokeStyle='#54514a';x.stroke()});
+ cell(3,()=>{R('#6d5a38',0,0,512,512);let g=x.createLinearGradient(0,0,0,512);g.addColorStop(0,'#5a4a2e');g.addColorStop(1,'#b3a880');x.fillStyle=g;x.fillRect(0,0,512,512);R('#e8e2cc',0,250,512,12);for(let i=0;i<4;i++){x.fillStyle='#f4efe0';x.beginPath();x.ellipse(80+i*118,236,44,26,0,Math.PI,2*Math.PI);x.fill()}x.fillStyle='rgba(225,235,220,.32)';x.fillRect(0,0,512,512);x.strokeStyle='#d8d6c8';x.lineWidth=9;x.beginPath();x.moveTo(256,20);x.lineTo(340,256);x.lineTo(256,492);x.lineTo(172,256);x.closePath();x.fillStyle='rgba(246,238,205,.7)';x.fill();x.stroke();for(const u of[60,452]){x.beginPath();x.moveTo(u,0);x.lineTo(u,512);x.stroke()}x.beginPath();x.moveTo(0,256);x.lineTo(172,256);x.moveTo(340,256);x.lineTo(512,256);x.stroke()});
+ cell(4,()=>{const g=x.createLinearGradient(0,0,0,512);g.addColorStop(0,'#8ff0ec');g.addColorStop(.5,'#4fd8dc');g.addColorStop(1,'#7fe9e2');x.fillStyle=g;x.fillRect(0,0,512,512);for(let i=0;i<900;i++){R(i%2?'#ffffff38':'#139aa628',r()*512,r()*512,4+r()*16,3)}});
+ cell(5,()=>{R('#cdb9ae',0,0,512,512);for(let y=0,q=0;y<512;y+=22,q++)for(let u=-(q%2)*33;u<512;u+=66){x.fillStyle=`hsl(${12+r()*10} ${16+r()*10}% ${60+r()*12}%)`;x.fillRect(u,y,63,19)}R('rgba(255,255,255,.3)',0,0,512,512)});
+ // 6 the fireplace, glass doors with brass, not lit
+ cell(6,()=>{R('#14110f',0,0,512,512);for(let y=60,q=0;y<440;y+=30,q++)for(let u=20-(q%2)*35;u<490;u+=70)R(`hsl(18 12% ${13+r()*8}%)`,u,y,66,27);R('#0d0b0a',0,430,512,82);for(const[a,b,c,t]of[[150,410,200,.06],[210,385,190,-.1],[170,362,170,.2]]){x.save();x.translate(a,b);x.rotate(t);R('#5b4330',0,0,c,24);R('#7a5c41',0,2,c,6);x.fillStyle='#b08c63';x.beginPath();x.ellipse(c,12,7,12,0,0,7);x.fill();x.restore()}const g=x.createLinearGradient(0,0,512,400);g.addColorStop(.2,'rgba(210,225,235,.0)');g.addColorStop(.45,'rgba(210,225,235,.24)');g.addColorStop(.6,'rgba(210,225,235,.02)');x.fillStyle=g;x.fillRect(0,50,512,400);for(const y of[44,446])R('#d0a64e',0,y,512,14);R('#0a0908',252,58,8,388);for(const a of[238,268])R('#d0a64e',a,220,6,60);for(let i=0;i<20;i++){R('#050505',14+i*25,10,16,20);R('#050505',14+i*25,476,16,20)}});
+ // 7 the front of the washer and the dryer
+ cell(7,()=>{R('#f1f3f4',0,0,512,512);R('#d9dde0',0,96,512,4);R('#c9ced2',20,28,120,44);R('#23282c',330,30,130,34);const c=(a,b,q,f)=>{x.fillStyle=f;x.beginPath();x.arc(a,b,q,0,7);x.fill()};c(232,50,34,'#aab0b5');c(232,50,24,'#e6e9eb');for(let i=0;i<4;i++)c(345+i*34,82,7,'#aab0b5');c(256,300,176,'#b4babf');c(256,300,164,'#dfe3e6');c(256,300,128,'#8f979d');const g=x.createRadialGradient(220,250,10,256,300,120);g.addColorStop(0,'#5a646b');g.addColorStop(1,'#1b2024');c(256,300,116,g);x.strokeStyle='#ffffff50';x.lineWidth=12;x.beginPath();x.arc(256,300,92,3.6,4.9);x.stroke()})})}
+function grain(){let s=9;const r=()=>(s=s*16807%2147483647)/2147483647;return tex(256,512,(x,w,h)=>{x.fillStyle='#f3ece2';x.fillRect(0,0,w,h);for(let i=0;i<190;i++){const u=r()*w,b=r()*8-4;x.strokeStyle=r()<.7?`rgba(96,52,16,${.05+r()*.17})`:`rgba(255,255,255,${.1+r()*.25})`;x.lineWidth=.6+r()*2.4;x.beginPath();x.moveTo(u,0);x.bezierCurveTo(u+b,h*.3,u-b,h*.7,u+b,h);x.stroke()}for(let a=6;a<60;a+=9){x.strokeStyle='rgba(96,52,16,.16)';x.lineWidth=2;x.beginPath();x.ellipse(w*.5,h*.75,a,a*5,0,Math.PI,2*Math.PI);x.stroke()}})}
+
+/* ---------- what stands and hangs in each room ---------- */
+const UNIT=()=>UNIT.g||(UNIT.g={box:new T.BoxGeometry(1,1,1),plane:new T.PlaneGeometry(1,1),cyl:new T.CylinderGeometry(1,1,1,14),ball:new T.SphereGeometry(1,14,10)});
+// Long pieces are cut into shorter ones so the light can change along them.
+const cuts={},boxOf=(w,h,d)=>{const n=[w,h,d].map(v=>Math.max(1,Math.min(10,Math.round(v/.3)))),k=n.join();return cuts[k]||(cuts[k]=new T.BoxGeometry(1,1,1,...n))};
+const cellPlane=i=>{const g=new T.PlaneGeometry(1,1),u=g.attributes.uv,e=.003;for(let j=0;j<4;j++)u.setXY(j,(i%4+(u.getX(j)?1-e:e))/4,(1-Math.floor(i/4)+(u.getY(j)?1-e:e))/2);return g};
+// Everything is placed in a wall's own terms: x along it, y up, z out into the room.
+function builder(L,B){const put=(l,g,m,c)=>l.push([g,B.clone().multiply(m),c]),q=UNIT();const b={
+ box:(c,w,h,d,x,y,z=0,rz=0)=>put(L.trims,boxOf(w,h,d),at3(x,y,z+d/2,0,0,rz,w,h,d),c),
+ steel:(c,w,h,d,x,y,z=0)=>put(L.metal,boxOf(w,h,d),at3(x,y,z+d/2,0,0,0,w,h,d),c),
+ wood:(c,w,h,d,x,y,z=0,rz=0)=>w>h?put(L.woods,boxOf(h,w,d),at3(x,y,z+d/2,0,0,rz+Math.PI/2,h,w,d),c):put(L.woods,boxOf(w,h,d),at3(x,y,z+d/2,0,0,rz,w,h,d),c),
+ pic:(i,w,h,x,y,z,c)=>put(L.pics,cellPlane(i),at3(x,y,z,0,0,0,w,h,1),c||'#fff'),
+ glow:(c,w,h,d,x,y,z=0)=>put(L.bright,q.box,at3(x,y,z+d/2,0,0,0,w,h,d),c),
+ rod:(c,r,h,x,y,z,rx=0,rz=0,l=L.trims)=>put(l,q.cyl,at3(x,y,z,rx,0,rz,r,h,r),c),
+ ball:(c,r,x,y,z,sy=1)=>put(L.trims,q.ball,at3(x,y,z,0,0,0,r,r*sy,r),c),
+ turned:(c,pts,x,y,z)=>put(L.woods,new T.LatheGeometry(pts.map(p=>new T.Vector2(...p)),16),at3(x,y,z),c),
+ // molding around an opening
+ casing(c,w,h,x,y,wd=.085,wood=0,d=.04){const f=wood?b.wood:b.box;f(c,wd,h+wd*2,d,x-w/2-wd/2,y,0);f(c,wd,h+wd*2,d,x+w/2+wd/2,y,0);f(c,w,wd,d,x,y+h/2+wd/2,0);f(c,w,wd,d,x,y-h/2-wd/2,0)},
+ // a window: y is its middle
+ window(x,y,w,h,o={}){const c=o.c||CREAM,s=o.sash||'#fbfbf8';b.pic(o.cell||0,w,h,x,y,.006);b.casing(c,w,h,x,y,.085,o.wood);if(!o.bare){for(let i=0;i<(o.cols||1);i++){const cw=w/(o.cols||1),X=x-w/2+cw*(i+.5);for(const e of[-1,1])b.box(s,.035,h,.022,X+e*(cw/2-.017),y);for(const e of o.cross===0?[-1,1]:[-1,0,1])b.box(s,cw,.035,.022,X,y+e*(h/2-.017))}}
+  if(o.sill!==0)(o.wood?b.wood:b.box)(c,w+.26,.035,.09,x,y-h/2-.02);
+  if(o.bamboo){const t=h*.24;for(let i=0;i<9;i++)b.wood(i%2?'#a8743b':'#8f5f2c',w-.02,t/9*.92,.03+(i>5?.02:0),x,y+h/2-t*(i+.5)/9,.022)}
+  if(o.shutters){const n=o.shutters,sw=w/n;for(let i=0;i<n;i++){const X=x-w/2+sw*(i+.5),f=o.sw?b.wood:b.box;for(const e of[-1,1])f(o.sc,.035,h,.03,X+e*(sw/2-.018),y,.01);for(const e of[-1,1])f(o.sc,sw,.055,.03,X,y+e*(h/2-.028),.01)}b.ball(BRASS,.014,x-.03,y-h*.1,.05);b.ball(BRASS,.014,x+.03,y-h*.1,.05)}
+  if(o.drapes){const top=y+h/2+.17;b.rod('#5b4a38',.012,w+.8,x,top,.1,0,Math.PI/2);for(const e of[-1,1]){b.ball('#5b4a38',.03,x+e*(w/2+.42),top,.1);for(let i=0;i<7;i++)b.rod(i%2?'#f7ece0':'#ead9c8',.03,top-.06,x+e*(w/2+.06+i*.043),top/2+.02,.1+(i%2)*.022)}}},
+ knob:(x,y,z)=>{b.ball(BRASS,.03,x,y,z+.05);b.rod(BRASS,.012,.05,x,y,z+.02,Math.PI/2)},
+ slab(c,x,w,h,o={}){b.casing(o.case||CREAM,w,h,x,h/2,.085,o.cw);(o.wood?b.wood:b.box)(c,w,h,.025,x,h/2);b.knob(x+(o.hinge||1)*(w/2-.07),.98,.025)},
+ six(c,x,w,h,cs){b.slab(c,x,w,h,{case:cs});const d=mix(c,'#000000',.14),l=mix(c,'#ffffff',.12);for(const e of[-1,1])for(const[y,q]of[[.2,.27],[.55,.36],[.86,.16]]){b.box(d,w*.34,h*q,.006,x+e*w*.2,y*h,.025);b.box(l,w*.27,h*q-.07,.012,x+e*w*.2,y*h,.025)}},
+ // cabinets with raised doors; y is the bottom
+ cabinet(c,x,y,w,h,d,n,o={}){b.wood(c,w,h,d-.02,x,y+h/2);const dw=w/n,D=o.drawer?.17:0;for(let i=0;i<n;i++){const X=x-w/2+dw*(i+.5),hh=h-D-.03,Y=y+hh/2+.01;b.wood(mix(c,'#ffd08a',.12),dw-.02,hh,.022,X,Y,d-.02);if(o.glass)b.pic(3,dw-.12,hh-.13,X,Y,d+.004);else{b.wood(mix(c,'#000000',.2),dw-.13,hh-.14,.004,X,Y,d);b.wood(mix(c,'#ffd08a',.2),dw-.18,hh-.2,.012,X,Y,d)}
+   b.ball(o.steel?'#c9c9c5':BRASS,.015,X+(i%2?-1:1)*(dw/2-.045),y>1?y+.1:Y+hh/2-.09,d+.02);if(D){b.wood(mix(c,'#ffd08a',.12),dw-.02,D-.02,.022,X,y+h-D/2,d-.02);b.ball(BRASS,.015,X,y+h-D/2,d+.015)}}},
+ counter(x,w){b.box('#373330',w,.04,.66,x,.9);put(L.metal,q.box,at3(x,.922,.33,0,0,0,w,.006,.655),'#2c2825')}};return b}
+// The light in the middle of the ceiling.
+function lamp(kind,L,x,z,H){const u=UNIT(),t=(g,m,c)=>L.trims.push([g,m,c]);if(kind==='none')return;
+ if(kind==='tube'){L.bright.push([u.box,at3(x,H-.03,z,0,0,0,.36,.05,1.2),'#fdffff']);t(u.box,at3(x,H-.012,z,0,0,0,.44,.024,1.28),'#e9ebeb');return}
+ if(kind==='dome'){L.bright.push([u.ball,at3(x,H-.03,z,0,0,0,.17,.08,.17),'#fff6dc']);t(u.cyl,at3(x,H-.015,z,0,0,0,.19,.03,.19),'#cfc9ba');return}
+ const dark=kind==='darkfan',m=dark?'#8b7b62':'#f2f1ec',bl=dark?'#3a2c22':'#f4f3ee',y=H-.24,n=5;t(u.cyl,at3(x,H-.03,z,0,0,0,.07,.06,.07),m);t(u.cyl,at3(x,H-.12,z,0,0,0,.015,.2,.015),m);t(u.cyl,at3(x,y,z,0,0,0,.1,.11,.1),m);L.bright.push([u.ball,at3(x,y-.07,z,0,0,0,.1,.075,.1),'#fffaf0']);
+ for(let i=0;i<n;i++){const a=i*2*Math.PI/n+.3,M=new T.Matrix4().makeRotationY(a).setPosition(x,y,z);t(u.box,M.clone().multiply(at3(.38,0,0,.2,0,0,.5,.008,.13)),bl);t(u.box,M.clone().multiply(at3(.12,0,0,0,0,0,.1,.012,.035)),m)}}
+function chandelier(L,x,z,H){const u=UNIT(),t=(g,m,c)=>L.trims.push([g,m,c]);t(u.cyl,at3(x,H-.015,z,0,0,0,.07,.03,.07),BRASS);for(let i=0;i<9;i++)t(u.box,at3(x,H-.05-i*.035,z,0,i%2*1.57,0,.02,.036,.006),BRASS);const y=H-.4;t(new T.LatheGeometry([[0,.1],[.03,.09],[.045,.05],[.02,0],[.03,-.08],[0,-.1]].map(p=>new T.Vector2(...p)),14),at3(x,y,z),BRASS);
+ for(let i=0;i<6;i++){const M=new T.Matrix4().makeRotationY(i*Math.PI/3).setPosition(x,y,z);L.pics.push([cellPlane(1),M.clone().multiply(at3(0,-.07,.2,-.75,0,0,.21,.2,1)),'#fff3cf']);t(u.box,M.clone().multiply(at3(0,-.142,.268,0,0,0,.27,.012,.012)),BRASS);L.bright.push([u.ball,M.clone().multiply(at3(0,-.08,.09,0,0,0,.022,.04,.022)),'#fffbe6'])}}
+
+const FIT={
+ living({N,E,Wst,solid,p,sun,L,H}){ // louvered closet on the left, the stairs up on the right
+  N.casing(CREAM,.8,2.1,-2.15,1.05);for(const e of[-1,1]){const X=-2.15+e*.2;N.box('#f3efe4',.385,2.08,.02,X,1.05);for(const[y,h]of[[.55,.86],[1.53,.94]])for(let i=0;i<Math.round(h/.045);i++)N.box(i%2?'#ffffff':'#d8d2c2',.29,.026,.012,X,y-h/2+.02+i*.045,.02);N.ball(BRASS,.02,X-e*.13,1.02,.045)}
+  // the stairs run along the back wall: they start beside the kitchen door and climb from left to right
+  const n=7,rise=.2,run=.235,x0=1,X=i=>x0+i*run,D=.95,R0=W/2;
+  for(let i=1;i<=n;i++){const last=i===n,a=X(i-1),c=last?R0:X(i),w=c-a,y=i*rise;N.box('#fbf9f2',w,y-.03,D-.03,(a+c)/2,(y-.03)/2);N.wood(OAK,w+.03,.035,D+.03,(a+c)/2-.015,y-.017);
+   for(const q of last?[.05,.17,.29,.41,.53]:[.06,.175])N.box('#fdfcf7',.03,.84,.03,a+q,y+.42,D-.06)}
+  const under=new T.ExtrudeGeometry(new T.Shape([[x0+.2,0],[R0,0],[R0,n*rise-.26],[X(n-1)+.06,n*rise-.26]].map(q=>new T.Vector2(...q))),{depth:.012,bevelEnabled:false});L.trims.push([under,N.B.clone().multiply(at3(0,0,D-.03)),p.r.wall]);N.box(CREAM,R0-x0-.32,.12,.016,(R0+x0+.32)/2,.06,D-.018);
+  N.turned(OAK,[[0,0],[.055,0],[.055,.3],[.035,.33],[.05,.4],[.058,.5],[.034,.66],[.03,.8],[.046,.86],[.05,.98],[.034,1],[.05,1.05],[.055,1.09],[.04,1.14],[0,1.16]],x0+.02,0,D-.045);
+  const ax=x0,ay=1,bx=X(n-1)+.03,by=n*rise+.86,l=Math.hypot(bx-ax,by-ay);N.wood(OAK,l+.03,.06,.06,(ax+bx)/2,(ay+by)/2,D-.075,Math.atan2(by-ay,bx-ax));N.wood(OAK,R0-bx,.06,.06,(bx+R0)/2,by,D-.075);
+  const dx=-p.L/2+.47,dy=n*rise;E.wood(BROWN,.74,H-dy,.03,dx,(H+dy)/2);E.box(CREAM,.08,H-dy,.04,dx+.41,(H+dy)/2);E.knob(dx+.3,dy+.85,.03);
+  solid(N,x0-.05,R0,D+.03);
+  // by the front of the house: a side window with a bamboo shade
+  const wx=-p.L/2+1;Wst.window(wx,1.5,.95,1.35,{cell:5,bamboo:1,drapes:1,cols:2,cross:0});sun(Wst,wx,.9,.5,1.7);
+  for(const x of[-p.L/2+2.4,-p.L/2+3.4])E.box('#e6dcc4',.3,.15,.012,-x,2.55);Wst.box('#efe9da',.36,.16,.02,wx+1.1,.2)},
+ kitchen({N,E,Wst,solid,p,L}){const s=-1.36;N.w.tiles=[[-3,-.95],[.95,3]];Wst.w.tiles=[[p.L/2-2.1,p.L/2]];E.w.tiles=[];
+  N.cabinet(CAB,-2.37,.08,1.25,.8,.62,2,{drawer:1});N.counter(-2.37,1.25);N.box('#2b2018',1.25,.08,.56,-2.37,.04);
+  N.cabinet(CAB,-2.37,1.46,1.25,.85,.34,3);N.cabinet(CAB,s,1.86,.78,.45,.34,2);
+  // the stove
+  N.steel('#c4c7c8',.76,.9,.64,s,.45);N.steel('#26282b',.75,.03,.62,s,.915);for(const e of[-.18,.18])for(const z of[.16,.4]){N.box('#26282a',.3,.02,.014,s+e,.945,z);N.box('#26282a',.014,.02,.2,s+e,.945,z-.09)}N.steel('#c4c7c8',.76,.2,.07,s,1.03);N.box('#0e1012',.32,.09,.004,s,1.05,.07);
+  N.steel('#d2d5d6',.76,.11,.03,s,.82,.64);for(let i=0;i<5;i++)N.rod('#8e9293',.022,.035,s-.28+i*.14,.82,.685,Math.PI/2);N.steel('#2a2d30',.6,.34,.012,s,.46,.64);N.rod('#e3e5e6',.013,.64,s,.7,.69,0,Math.PI/2,L.metal);N.box('#aeb2b3',.76,.012,.004,s,.2,.64);
+  const c=p.L/2-1.38;Wst.cabinet(CAB,c,.08,1.45,.8,.62,3,{drawer:1});Wst.counter(c,1.45);Wst.cabinet(CAB,c-.1,1.46,1.65,.85,.34,3);
+  // leaded glass cabinets over the other counter, and the refrigerator
+  N.cabinet(CAB,1.98,.08,1.98,.8,.62,4,{drawer:1});N.counter(1.98,2.02);N.cabinet(CAB,1.98,1.46,1.98,.85,.34,4,{glass:1});
+  const f=-p.L/2+1.16;E.steel('#c6cacc',.88,1.8,.72,f,.9);E.box('#7e8385',.88,.012,.724,f,.62);E.box('#7e8385',.012,1.17,.724,f,1.21);for(const e of[-.05,.05])E.rod('#e8eaeb',.013,.8,f+e,1.15,.76,0,0,L.metal);E.rod('#e8eaeb',.013,.6,f,.54,.76,0,Math.PI/2,L.metal);E.cabinet(CAB,f,1.86,.92,.5,.5,2);
+  N.box('#fdfcf6',.12,.2,.12,1.35,1.02,.2);N.ball('#c0503c',.06,2.5,.985,.3);N.ball('#d99a35',.055,2.62,.98,.36);N.ball('#7f9b3a',.055,2.6,.98,.22);
+  solid(N,-3,-.97,.66);solid(N,.97,3,.66);solid(Wst,p.L/2-2.1,p.L/2,.66);solid(E,-p.L/2,f+.46,.74)},
+ family({N,E,Wst,solid,p,sun,H}){const f=-1.98; // red chimney with the oak mantel
+  N.box(RED,1.5,H,.3,f,H/2);N.box(RED,1.56,.24,.78,f,.12);N.wood(OAK,1.6,.06,.8,f,.03);N.box('#4e5c6c',1.6,.03,.82,f,.255);for(let i=1;i<5;i++)N.box('#39444f',.008,.032,.82,f-.8+i*.32,.256);
+  N.box('#17181a',1.06,.86,.03,f,.7,.3);N.pic(6,.94,.72,f,.72,.334);for(const e of[-1,1]){N.wood(OAK,.17,.92,.07,f+e*.61,.73,.3);N.wood(mix(OAK,'#ffffff',.15),.1,.8,.015,f+e*.61,.73,.37)}N.wood(OAK,1.39,.15,.07,f,1.2,.3);for(const[w,h,d,y]of[[1.5,.05,.13,1.3],[1.62,.05,.19,1.35],[1.76,.05,.25,1.4],[1.9,.045,.31,1.445]])N.wood(OAK,w,h,d,f,y,.3);
+  N.window(1.98,1.55,1.05,1.25,{cell:1,c:OAK,wood:1,cross:0});
+  const e=-p.L/2+.95;E.window(e,1.55,1.05,1.25,{cell:1,c:OAK,wood:1,cross:0,cols:2});sun(E,e,1,.5,1.9,1);
+  // back door: glass above, a red crossbuck below, and its sidelight
+  const d=p.L/2-.98,y=1.03;Wst.casing(OAK,1.18,2.06,d,y,.08,1);Wst.wood('#d8b27c',.82,2.06,.03,d+.18,y);Wst.pic(1,.58,.8,d+.18,1.5,.032);Wst.casing('#e2c08c',.58,.8,d+.18,1.5,.05,1,.045);Wst.box(RED,.6,.62,.034,d+.18,.55);Wst.casing('#e2c08c',.56,.58,d+.18,.55,.05,1,.045);for(const q of[-1,1])Wst.wood('#e2c08c',.78,.06,.045,d+.18,.55,0,q*.8);Wst.wood(OAK,.05,2.06,.05,d-.26,y);Wst.wood('#d8b27c',.3,2.06,.03,d-.44,y);Wst.pic(1,.17,.8,d-.44,1.5,.032);Wst.box(RED,.17,.6,.034,d-.44,.55);Wst.knob(d-.17,1,.03);
+  solid(N,f-.8,f+.8,.84);chandelier(p.L_,1.5,p.mid+Math.min(2.6,p.L/2-1),H)},
+ bedroom({N,E,Wst,p,sun}){N.window(-1.98,1.6,.95,1.2,{cell:1,cross:0,cols:2});N.slab('#b9793a',1.98,.78,2.05,{wood:1,hinge:-1});const x=p.L/2-1;Wst.window(x,1.6,.95,1.2,{cell:1,cross:0,cols:2});sun(Wst,x,.85,.5,2.1,1);sun(N,-1.98,.85,.5,1.9,1)},
+ upstairs({N,E,p,sun}){N.box('#f1ecdc',.95,2.42,.05,-2,1.21);N.box('#fbf8ec',.74,1.95,.02,-2,1,.05);N.box('#cfc7b0',.6,.86,.005,-2,1.43,.07);N.box('#fbf8ec',.57,.83,.007,-2,1.43,.07);N.knob(-2.3,.95,.07);
+  const x=-p.L/2+1.1;E.window(x,1.5,1.4,1.3,{cell:0,cols:2,bamboo:1});sun(E,x,1.2,.5,1.9);
+  N.box('#2a2320',.05,.14,.05,1.4,1.62);N.rod('#fff3d6',.055,.13,1.4,1.75,.1);N.box('#2a2320',.3,.025,.14,1.4,1.25)},
+ cedar({N,E,solid,p,sun}){const c='#9a5524';N.window(1.95,1.7,.6,.8,{cell:0,c:BROWN,wood:1,shutters:2,sc:'#6e3a1a',sw:1,bare:1});sun(N,1.95,.5,.6,1.7);
+  N.wood(c,1.75,1.1,.5,-2.02,.55);N.wood('#b8743c',1.8,.04,.54,-2.02,1.12);for(const e of[-1,1])for(let i=0;i<4;i++){N.wood('#b06a31',.8,.235,.02,-2.02+e*.43,.16+i*.26,.5);for(const q of[-.13,.13])N.ball(BRASS,.013,-2.02+e*.43+q,.17+i*.26,.535);N.rod(BRASS,.007,.26,-2.02+e*.43,.155+i*.26,.54,0,Math.PI/2)}
+  const x=-p.L/2+.55;for(const e of[-1,1])E.box('#f7f5ee',.03,1.5,.32,x+e*.43,.75);for(let i=0;i<5;i++)E.box('#f7f5ee',.86,.025,.32,x,.05+i*.36);E.box('#eceadf',.86,1.5,.01,x,.75);
+  [['#7a3b3b',.05,.22],['#35565c',.04,.25],['#c9a24b',.06,.2],['#5d6b46',.045,.24],['#d8c9a5',.05,.21]].forEach(([k,w,h],i)=>{for(let j=0;j<2;j++)E.box(k,w,h,.18,x-.34+i*.056+j*.4,.42+j*.36+h/2,.06)});E.ball('#b3543c',.09,x+.2,.51,.16);E.ball('#5f8fa0',.08,x-.2,1.22,.16,1.2);
+  solid(N,-2.95,-1.1,.55);solid(E,-p.L/2,x+.46,.34)},
+ basement({N,E,Wst,p,sun,end}){const g=GRAY,wx=end?0:1.95;N.six('#969ea0',-2,.82,2.05,g);if(end)N.six('#969ea0',1.95,.82,2.05,g);N.window(wx,1.62,1.05,.95,{cell:0,c:g,shutters:4,sc:'#7f888a',bare:1});const x=p.L/2-.95;Wst.window(x,1.62,.85,.95,{cell:5,c:g,shutters:4,sc:'#7f888a',bare:1});sun(Wst,x,.8,.6,1.5);sun(N,wx,.9,.7,1.7);
+  // the pass-through and the cupboard under it
+  const e=-p.L/2+1.1;E.box('#5d6466',1.3,.75,.004,e,1.65);E.box('#4b5254',1.2,.65,.006,e,1.67);E.casing(g,1.3,.75,e,1.65,.06);E.box(g,1.5,.05,.2,e,1.25);for(const q of[-1,1]){E.box('#e3e6e6',.62,.5,.025,e+q*.32,.29);E.ball('#c9cdce',.014,e+q*.06,.42,.04)}}};
+// The front of the house from indoors: always in the first room.
+function frontWall(b,p,sun,hitDoor){const x=1.55;b.casing(OAK,.92,2.08,-x,1.04,.1,1,.05);b.glow('#e9dab9',.92,2.08,.03,-x,1.04);b.pic(2,.52,1.02,-x,1.42,.034);b.box('#d9c698',.56,.3,.034,-x,.42);b.box('#f0e4c8',.46,.2,.042,-x,.42);b.knob(-x-.37,1,.03);
+ b.window(.85,1.5,2.1,1.4,{cell:0,bamboo:1,drapes:1,cross:0});sun(b,.85,1.8,.5,2.2);hitDoor(-x)}
+function furnishHouse(p,st,L,hit){const at=k=>{const w=p.walls[k],B=new T.Matrix4().makeRotationY(w.rot).setPosition(w.x,0,w.z),b=builder(L,B);b.w=w;b.B=B;return b},N=at(1),E=at(2),Wst=at(0),v=new T.Vector3();p.L_=L;p.suns=[];
+ const world=(b,x,z)=>v.set(x,0,z).applyMatrix4(b.B).clone();
+ const solid=(b,x0,x1,d)=>{const a=world(b,x0,0),c=world(b,x1,d);p.solid.push([Math.min(a.x,c.x),Math.max(a.x,c.x),Math.min(a.z,c.z),Math.max(a.z,c.z)])};
+ const sun=(b,x,w,near,far,slats)=>{const c=world(b,x,0),n=world(b,x,1).sub(c);p.suns.push({x:c.x,z:c.z,nx:Math.round(n.x),nz:Math.round(n.z),w,near,far,slats})};
+ p.solid=[];const f=FIT[IN[p.r.id]];if(f)f({N,E,Wst,solid,sun,p,L,H:st.H,end:p.i===plan.length-1});
+ if(p.i===0){const s=at(3);frontWall(s,p,sun,x=>hit(world(s,x,.05),s.w.rot))}
+ lamp(st.light,L,0,p.mid,st.H);if(p.L>8.5&&st.light!=='none'&&!/fan/.test(st.light)){lamp(st.light,L,0,p.mid+p.L*.32,st.H);lamp(st.light,L,0,p.mid-p.L*.32,st.H)}}
+// Keeps a visitor from walking through the counters and the stairs.
+function dodge(p,x,z){const e=.32;for(let n=0;n<2;n++)for(const[a,b,c,d]of p.solid||[])if(x>a-e&&x<b+e&&z>c-e&&z<d+e){const o=[];if(a>.5)o.push([a-e,z]);if(b<-.5)o.push([b+e,z]);o.push([x,d+e]);o.sort((q,r)=>Math.hypot(q[0]-x,q[1]-z)-Math.hypot(r[0]-x,r[1]-z));[x,z]=o[0]}return[x,z]}
+
+/* ---------- light worked out ahead of time, by following light around each room (tools/light/) ----------
+   window.LIT says which arrangement of a room it was worked out for. Rehang a room and it goes back to the painted light above. */
+const lights={},encl=p=>[p.r.id,p.i===0,p.i===plan.length-1,p.r.rows,p.L.toFixed(3),p.r.hang.join(' ')].join('|');
+const code=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)};
+const isLit=p=>!!(window.LIT&&window.LIT[p.r.id]===code(encl(p)));
+window.LIGHT=(n,d)=>{lights[n]=d};
+const lightOf=p=>lights[p.r.id]?Promise.resolve(lights[p.r.id]):script('light/'+p.r.id+'-'+window.LIT[p.r.id]+'.js',()=>lights[p.r.id]).then(()=>lights[p.r.id]);
+const RANGE=2,lin=v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4,LIN=Array.from({length:256},(_,i)=>lin(i)*RANGE);
+const picOf=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const t=new T.Texture(i);t.colorSpace=T.SRGBColorSpace;t.generateMipmaps=false;t.minFilter=T.LinearFilter;t.needsUpdate=true;ok(t)};i.onerror=no;i.src=u});
+async function shine(i){const m=made[i],p=plan[i],q=m.lit,d=await lightOf(p),ims=await Promise.all([...d.walls,d.floor,d.ceil].map(picOf));if(made[i]!==m){for(const t of ims)t.dispose();return}
+ const on=(mt,t)=>{mt.lightMap=t;mt.lightMapIntensity=Math.PI*RANGE;mt.needsUpdate=true};q.walls.forEach((mt,k)=>on(mt,ims[k]));on(q.floor,ims[4]);on(q.ceil,ims[5]);m.maps=ims;
+ if(q.rug){const t=ims[4].clone();t.needsUpdate=true;const[w,l]=q.rug.size;t.repeat.set(w/W,l/p.L);t.offset.set(.5-w/2/W,.5-l/2/p.L);on(q.rug.m,t);ims.push(t)}
+ for(const k of['trims','woods']){const g=q[k],b=d[k];if(!g||!b)continue;const s=atob(b),c=g.attributes.color;if(s.length!==c.count*3){console.warn('light',p.r.id,k,s.length,c.count*3);continue}for(let j=0;j<s.length;j++)c.array[j]*=LIN[s.charCodeAt(j)];c.needsUpdate=true}
+ draw()}
+
+/* ---------- outside: the brick front, where a visit starts ---------- */
+// "Virginia's Art Gallery": a painted wooden board, hung above the front door
+function signBoard(w){const h=w*.215,g=new T.Group(),face=tex(1536,330,(x,W,H)=>{let s=9;const r=()=>(s=s*16807%2147483647)/2147483647;x.fillStyle='#23423f';x.fillRect(0,0,W,H);
+  for(let i=0;i<260;i++){x.strokeStyle=r()<.5?`rgba(0,0,0,${.04+r()*.1})`:`rgba(190,220,205,${.02+r()*.05})`;x.lineWidth=.6+r()*2.4;const y=r()*H;x.beginPath();x.moveTo(0,y);x.bezierCurveTo(W*.3,y+r()*14-7,W*.6,y+r()*14-7,W,y+r()*8-4);x.stroke()}
+  const gold=x.createLinearGradient(0,40,0,H-40);gold.addColorStop(0,'#f2dc9f');gold.addColorStop(.5,'#dcb866');gold.addColorStop(1,'#c39a48');
+  x.strokeStyle=gold;x.lineWidth=7;x.beginPath();x.roundRect(20,20,W-40,H-40,16);x.stroke();x.lineWidth=2;x.beginPath();x.roundRect(34,34,W-68,H-68,10);x.stroke();
+  x.textAlign='center';x.textBaseline='middle';let f=150;do x.font=f+'px "Gilda Display",Georgia,serif';while(x.measureText('Virginia’s Art Gallery').width>W-150&&(f-=3));
+  x.fillStyle='rgba(0,0,0,.45)';x.fillText('Virginia’s Art Gallery',W/2+3,H/2+11);x.fillStyle=gold;x.fillText('Virginia’s Art Gallery',W/2,H/2+7)});
+ const shade=tex(256,96,(x)=>{x.filter='blur(8px)';x.fillStyle='#000';x.fillRect(22,20,212,56)}),q=new T.Mesh(new T.PlaneGeometry(w*1.2,h*1.68),new T.MeshBasicMaterial({map:shade,transparent:true,opacity:.6,depthWrite:false}));q.position.set(w*.012,-h*.1,.004);q.renderOrder=1;
+ const wood=new T.MeshLambertMaterial({color:'#1b3331'}),b=new T.Mesh(new T.BoxGeometry(w,h,.05),wood),p=new T.Mesh(new T.PlaneGeometry(w*.995,h*.98),new T.MeshBasicMaterial({map:face,color:'#e6e4de'}));b.position.z=.03;p.position.z=.0565;g.add(q,b,p);return g}
+
+let out=false,front=null;
+function facade(){if(front)return front;const g=front=new T.Group(),L={trims:[],woods:[],pics:[],bright:[]},Z=.32,b=builder(L,new T.Matrix4().makeTranslation(0,0,Z)),q=UNIT(),lam=(o)=>new T.MeshLambertMaterial(o);let s=17;const r=()=>(s=s*16807%2147483647)/2147483647,G=-.45;
+ const wrap=(t,a,c)=>{t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(a,c);return t},plane=(w,h,m,x,y,z,rx=0,ry=0)=>{const o=new T.Mesh(new T.PlaneGeometry(w,h),m);o.position.set(x,y,z);o.rotation.set(rx,ry,0);g.add(o);return o};
+ const brick=()=>tex(512,512,(x,w)=>{x.fillStyle='#b5a294';x.fillRect(0,0,w,w);for(let j=0;j<16;j++)for(let i=-1;i<8;i++){const v=r();x.fillStyle=`hsl(${11+v*9} ${38+r()*14}% ${40+r()*14}%)`;x.fillRect(i*64+(j%2)*32+2,j*32+2,60,27);x.fillStyle='#00000018';x.fillRect(i*64+(j%2)*32+2,j*32+24,60,5)}});
+ const bt=brick(),bm=(w,h)=>{const t=bt.clone();t.needsUpdate=true;return lam({map:wrap(t,w/1.68,h/1.12)})};
+ const x0=-3.35,x1=3.1,x2=8.4,eave=3.15,mid=(x0+x1)/2;
+ plane(x1-x0,eave-G,bm(x1-x0,eave-G),mid,(eave+G)/2,Z);plane(x2-x1,eave-G-.1,bm(x2-x1,eave-G),(x1+x2)/2,(eave+G)/2-.05,Z-.25);plane(.25,eave-G,bm(.25,3.6),x1,(eave+G)/2,Z-.125,0,Math.PI/2);
+ // white siding in the gable, brown trim, the little attic window
+ const peak=eave+1.75,half=(x1-x0)/2+.12,sh=new T.Shape([[-half,0],[half,0],[0,peak-eave]].map(p=>new T.Vector2(...p)));const sid=tex(16,256,(x,w,h)=>{x.fillStyle='#e8eaec';x.fillRect(0,0,w,h);x.fillStyle='#9aa1a6';x.fillRect(0,0,w,14);x.fillStyle='#fafbfc';x.fillRect(0,14,w,20)});wrap(sid,1,4);const ga=new T.Mesh(new T.ShapeGeometry(sh),lam({map:sid}));ga.position.set(mid,eave,Z+.02);g.add(ga);
+ const dk='#4a3029',sl=Math.atan2(peak-eave,half),len=Math.hypot(half,peak-eave)+.35;for(const e of[-1,1])b.box(dk,len,.15,.34,mid+e*(half/2+.06),(eave+peak)/2+.03,-.05,-e*sl);b.box('#e9ebec',x1-x0+.1,.16,.06,mid,eave-.04);for(const e of[-1,1])b.box(dk,.95,.13,.3,mid+e*(half-.4),eave+.06);
+ b.pic(5,.5,.72,mid,eave+.68,.05);b.casing(dk,.5,.72,mid,eave+.68,.11,0,.09);b.box('#f4f4f0',.5,.03,.07,mid,eave+.68,.02);
+ // roofs
+ const shin=tex(256,256,(x,w)=>{x.fillStyle='#77736f';x.fillRect(0,0,w,w);for(let j=0;j<16;j++)for(let i=0;i<9;i++){x.fillStyle=`hsl(30 5% ${38+r()*16}%)`;x.fillRect(i*32-(j%3)*11,j*16,30,14)}});wrap(shin,5,2.4);const rm=lam({map:shin,side:T.DoubleSide});plane(x2-mid+.4,2.9,rm,(mid+x2)/2+.2,eave+.82,Z-1.35,-Math.PI/2+.62);b.box(dk,x2-x1+.35,.13,.12,(x1+x2)/2+.17,eave-.02,-.1);b.box('#e9ebec',x2-x1+.1,.14,.05,(x1+x2)/2,eave-.16,-.24);b.rod('#aeb2b4',.05,.5,3.9,eave+1.55,-2);
+ // picture window, front door, lantern, letter box
+ const wx=-.95,dx=1.55;b.pic(0,2.3,1.6,wx,1.45,.03,'#8fa0a8');b.casing(dk,2.3,1.6,wx,1.45,.13,0,.1);b.box('#f6f6f2',2.3,.05,.06,wx,1.92);for(let i=0;i<7;i++)b.box('#f6f6f2',.03,.32,.05,wx-1.15+i*2.3/6,2.08);b.box('#c9c1b4',2.75,.1,.2,wx,.52);for(const e of[-1,1])b.box('#efe4d6',.28,1.24,.02,wx+e*.98,1.27,.035);
+ b.casing(dk,1.05,2.2,dx,1.1,.13,0,.1);b.box('#2f2b29',1.05,2.2,.04,dx,1.1);b.glow('#e9dab9',.84,2.06,.02,dx,1.08,.04);b.pic(2,.62,1.25,dx,1.4,.064);b.box('#4b2f22',.56,.32,.02,dx,.42,.05);b.box('#cdb888',.44,.2,.02,dx,.42,.06);b.rod('#1c1c1c',.012,.16,dx-.46,1.05,.1);
+ b.box('#1d1d1e',.1,.2,.06,.55,2.2);b.glow('#fff2c4',.11,.2,.11,.55,2.36,.08);b.box('#1d1d1e',.16,.04,.16,.55,2.48,.055);b.box('#1d1d1e',.14,.03,.14,.55,2.25,.065);b.box('#17181a',.27,.36,.13,.55,1.2);b.box('#2b2d30',.29,.06,.15,.55,1.37);
+ // bedroom window with shutters
+ const bx=5.65;b.pic(1,1,1.2,bx,2.05,-.22,'#c9d6e0');for(const e of[-1,1]){b.box(dk,.42,1.36,.06,bx+e*.8,2.05,-.24);for(let i=0;i<14;i++)b.box('#6a4a40',.32,.045,.02,bx+e*.8,1.5+i*.085,-.18)}for(const e of[-1,0,1])b.box('#f6f6f2',.07,1.24,.07,bx+e*.5,2.05,-.24);for(const e of[-1,1])b.box('#f6f6f2',1.06,.07,.07,bx,2.05+e*.6,-.24);b.box('#c9c1b4',1.5,.1,.2,bx,1.36,-.25);
+ // the sign over the door
+ {const s=signBoard(2.2);s.position.set(dx,2.68,Z+.02);g.add(s)}
+ // steps, railings, walk
+ b.box('#b8aea2',2.2,.2,1.3,dx,G+.1);b.box('#c4bbb0',1.6,.22,.75,dx,G+.32);for(const e of[-1,1]){b.box('#1b1b1c',.03,.95,.03,dx+e*.95,.1,1.15);b.box('#1b1b1c',.03,.95,.03,dx+e*.95,.35,.1);for(let i=1;i<6;i++)b.box('#1b1b1c',.014,.8,.014,dx+e*.95,.32-i*.035,.1+i*.17);L.trims.push([q.box,b_(dx+e*.95,.7,Z+.65,.24,1.12),'#1b1b1c'])}
+ function b_(x,y,z,rx,l){return at3(x,y,z,rx,0,0,.035,.035,l)}
+ b.box('#a89d90',1.0+dx-x0-1.9,.24,.5,(x0+dx-1.1)/2,G+.12);
+ const grass=tex(512,512,(x,w)=>{x.fillStyle='#6f9a40';x.fillRect(0,0,w,w);for(let i=0;i<16000;i++){x.strokeStyle=`hsl(${82+r()*22} ${40+r()*22}% ${28+r()*28}%)`;x.lineWidth=1+r();const u=r()*w,v=r()*w;x.beginPath();x.moveTo(u,v);x.lineTo(u+r()*6-3,v-3-r()*7);x.stroke()}});wrap(grass,35,36);plane(130,126,lam({map:grass}),2,G,15,-Math.PI/2);
+ const conc=tex(256,512,(x,w,h)=>{x.fillStyle='#cfc5b8';x.fillRect(0,0,w,h);for(let i=0;i<5000;i++){x.fillStyle=i%2?'#a89c8c40':'#efe8dc50';x.fillRect(r()*w,r()*h,2,2)}x.fillStyle='#8f857a';x.fillRect(0,0,w,5)});wrap(conc,1,6);plane(1.75,16,lam({map:conc}),dx,G+.012,Z+9.1,-Math.PI/2);
+ // clipped hedge, yuccas, neighbors
+ const leaf=['#3f5e26','#52742f','#6a8c3b','#35501f','#5f8236'],hx=5.6;L.trims.push([q.box,at3(hx,G+.5,1.15,0,0,0,3.1,.95,.8),'#3c5a26']);const nug=new T.IcosahedronGeometry(1,0);for(let i=0;i<620;i++){const f=r(),u=hx-1.6+r()*3.2,p=f<.6?[u,G+.05+r()*.98,1.57]:[u,G+1,.75+r()*.8];L.trims.push([nug,at3(p[0],p[1],p[2],r()*3,r()*3,0,.05+r()*.035),leaf[Math.floor(r()*5)]])}
+ const blade=new T.ConeGeometry(.026,.85,4);blade.translate(0,.42,0);for(const[X,ZZ,z]of[[3.35,1.35,1],[7.9,1.3,1.15],[-3.1,1.1,.6]])for(let i=0;i<46;i++){const a=i*2.4,t=.25+1.05*(i/46);L.trims.push([blade,new T.Matrix4().makeRotationY(a).setPosition(X,G,ZZ).multiply(at3(0,0,0,t,0,0,z)),['#a9b88a','#8ca070','#c3cda6'][i%3]])}
+ for(let i=0;i<26;i++)L.trims.push([nug,at3(x0+.4+r()*3.4,G+.26+r()*.06,Z+.25+r()*.3,r()*3,r()*3,0,.05+r()*.05),leaf[i%5]]);
+ for(const[X,w,c]of[[-13.6,9,'#b98f86'],[19.2,9,'#d9b98f']]){const t=(a,b)=>{const m=bm(a,b);m.color.set(c);return m},z=-7,e=X<0?1:-1;plane(w,4,t(w,4),X,G+2,z);plane(9,4,t(9,4),X+e*w/2,G+2,z-4.5,0,e*Math.PI/2);L.trims.push([q.box,at3(X,G+4.05,z+.1,0,0,0,w+.5,.2,.5),'#e4e6e8']);plane(w+.6,3,rm,X,G+5.1,z-1.1,-Math.PI/2+.75);
+  L.pics.push([cellPlane(1),at3(X+e*1.6,G+2.3,z+.03,0,0,0,1.1,1.4,1),'#aab8c2']);for(const u of[-1,1])L.trims.push([q.box,at3(X+e*1.6+u*.6,G+2.3,z+.04,0,0,0,.12,1.6,.08),'#efeee8'],[q.box,at3(X+e*1.6,G+2.3+u*.75,z+.04,0,0,0,1.3,.12,.08),'#efeee8'])}
+ for(let i=0;i<9;i++)L.trims.push([q.box,at3(-4.35+i*.1,G+.65,.1,0,0,0,.025,1.3,.025),'#6d635b']);for(const y of[.12,1.25])L.trims.push([q.box,at3(-3.95,G+y,.1,0,0,0,.95,.05,.04),'#6d635b']);
+ const sky=tex(1024,512,(x,w,h)=>{const t=x.createLinearGradient(0,0,0,h);t.addColorStop(0,'#1f78bd');t.addColorStop(.6,'#7cb9e2');t.addColorStop(1,'#dcecf6');x.fillStyle=t;x.fillRect(0,0,w,h);x.filter='blur(5px)';for(let i=0;i<17;i++){const a=r()*w,c=40+r()*h*.62,z=.5+c/h;for(let j=0;j<16;j++){x.fillStyle=`rgba(255,255,255,${.25+r()*.4})`;x.beginPath();x.ellipse(a+(r()-.5)*150*z,c+(r()-.6)*30*z,(16+r()*30)*z,(9+r()*13)*z,0,0,7);x.fill()}}});sky.wrapS=T.MirroredRepeatWrapping;sky.repeat.x=4;sky.offset.x=.45;const dome=new T.Mesh(new T.CylinderGeometry(62,62,64,48,1,true),flat({map:sky,side:T.BackSide}));dome.position.set(2,27,8);g.add(dome);
+ g.add(new T.Mesh(fuse(L.trims),kit.paint2),new T.Mesh(fuse(L.woods.length?L.woods:[[q.box,at3(0,-9,0),'#000']]),kit.wood),new T.Mesh(fuse(L.pics),kit.pics),new T.Mesh(fuse(L.bright),kit.plain));S.add(g);return g}
+function inside(){out=false;if(front)front.visible=false;for(const m of Object.values(made))m.g.visible=true}
+function porch(){tour=false;at=lastAt=-1;go=null;enter(0);out=true;facade().visible=true;for(const m of Object.values(made))m.g.visible=false;ring(null);const tall=cam.aspect<.9;cam.position.set(tall?1:1.9,EYE,tall?11:8.6);yaw=0;pitch=tall?.02:.05;label();draw()}
+function goIn(){if(!out||go&&go.done)return;const done=()=>blink(()=>stand(0));if(still)return stand(0);const a=cam.position.clone(),z=V(1.55,1.9),far=a.distanceTo(z);go={pts:[a,z],seg:[0,far],far,y:0,y0:yaw,d:turnBy(yaw,0),p0:pitch,pt:0,t:0,multi:false,len:2.6,done};draw()}
+
+/* ---------- the building ---------- */
+const SC=1.3*.0254,W=6,JAMB=.24,DW=1.6,DH=2.3,EYE=1.5,MAT=.045,BAR=.024,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let R=null,S,cam,plan=[],spots=[],made={},ri=0,at=-1,lastAt=-1,yaw=0,pitch=0,go=null,keys={},last=0,queued=false,shadow;
+const outer=a=>[a.w*SC+2*(MAT+BAR),a.h*SC+2*(MAT+BAR)];
+const flat=o=>new T.MeshBasicMaterial(o),lit=c=>new T.MeshLambertMaterial({color:c});
+const tex=(w,h,draw)=>{const c=el('canvas',{width:w,height:h});draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
+const V=(x,z)=>new T.Vector3(x,EYE,z);let UP;
+const draw=()=>{if(!queued&&!vr){queued=true;requestAnimationFrame(tick)}};
+
+const FREE=.64;
+// Where everything goes. Rooms run in a line, each entered from its south end.
+function layout(){plan=[];spots=[];let z=0;
+ rooms.forEach((r,i)=>{const A=r.hang.map(c=>by[c]),end=i===rooms.length-1,gap=r.rows===2?.16:.5,cols=[];
+  for(let j=0;j<A.length;j+=r.rows){const c=A.slice(j,j+r.rows);cols.push({c,w:Math.max(...c.map(a=>outer(a)[0]))})}
+  const wide=s=>s.reduce((t,c)=>t+c.w+gap,gap),room=end?W-2*FREE:(W-DW)/2-.1-FREE,q=cols.length;
+  // the far wall takes up to a third of the columns, split around the doorway
+  const st=styleOf(r);let nS=0;const side=end?1:2;while(st===PLAIN&&(nS+1)*side<=Math.max(q/3,q>=5?side:0)&&Math.max(...cols.map(c=>c.w))*(nS+1)+gap*(nS+2)<=room)nS++;
+  const nW=Math.ceil((q-nS*side)/2),west=cols.slice(0,nW),north=cols.slice(nW,nW+nS*side),east=cols.slice(nW+nS*side),res=q?.5:0,L=Math.max(5.2,wide(west)+st.n[0]+st.s[0]+res,wide(east)+st.n[1]+st.s[1]+res);
+  const p={r,i,st,H:st.H,z0:z,L,mid:z-L/2,first:spots.length,n:A.length};
+  // columns stay close together, centered on their stretch of wall
+  const put=(set,mid)=>{let u=mid-wide(set)/2+gap;return set.map(c=>{const x=u+c.w/2;u+=c.w+gap;return{...c,x}})},D=(DW/2+.1+W/2-FREE)/2;
+  p.walls=[[-W/2,z-L/2,Math.PI/2,L,put(west,(st.s[0]-st.n[0])/2)],[0,z-L,0,W,end?put(north,0):[...put(north.slice(0,nS),-D),...put(north.slice(nS),D)]],[W/2,z-L/2,-Math.PI/2,L,put(east,(st.n[1]-st.s[1])/2)],[0,z,Math.PI,W,[]]].map(([x,wz,rot,len,cs],k)=>{const list=[];
+   for(const col of cs){const hs=col.c.map(a=>outer(a)[1]),g2=.12;let y=EYE+(hs.reduce((t,h)=>t+h,0)+(hs.length-1)*g2)/2;
+    col.c.forEach((a,j)=>{y-=hs[j]/2;const nn=new T.Vector3(0,0,1).applyAxisAngle(UP,rot),c=new T.Vector3(col.x,0,0).applyAxisAngle(UP,rot).add(new T.Vector3(x,y,wz)),s={a,x:col.x,y,k:spots.length,room:i,rot,nn,c};spots.push(s);list.push(s);y-=hs[j]/2+g2})}
+   return{x,z:wz,rot,len,list,cols:cs,hole:k===1?!end:k===3&&i>0,k}});
+  plan.push(p);z-=L+JAMB})}
+
+const dark=(hex)=>{const c=new T.Color(hex),h={};c.getHSL(h);return h.l<.4};
+const mix=(a,b,t)=>'#'+new T.Color(a).lerp(new T.Color(b),t).getHexString();
+const sign=(name,color)=>tex(1024,128,(x,w)=>{x.fillStyle=dark(color)?'#fff4e2':'#16272b';x.textAlign='center';let f=74;do x.font=f+'px "Gilda Display",Georgia,serif';while(x.measureText(name).width>w-20&&(f-=4)>20);x.fillText(name,w/2,88)});
+const box=(w,h,d,m,x,y,z)=>{const b=new T.Mesh(new T.BoxGeometry(w,h,d),m);b.position.set(x,y,z);return b};
+// Polished floors mirror more the flatter you look along them.
+function polish(m,on){if(on)m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vEyeW;').replace('#include <project_vertex>','#include <project_vertex>\nvEyeW=(modelMatrix*vec4(transformed,1.)).xyz-(inverse(viewMatrix)*vec4(0.,0.,0.,1.)).xyz;');
+ s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vEyeW;').replace('#include <opaque_fragment>','float fz=1.-abs(normalize(vEyeW).y);diffuseColor.a=mix(.95,opacity-.12,fz*fz*fz*fz);\n#include <opaque_fragment>')};return m}
+// What steel and stone reflect: a bright room with a window.
+function roomShine(){const s=new T.Scene(),b=(w,h,d,x,y,z,c)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({color:c,side:T.DoubleSide}));m.position.set(x,y,z);s.add(m)};b(10,5,10,0,0,0,'#b8a888');b(9,.1,9,0,-2.4,0,'#8c7a5c');b(9,.1,9,0,2.4,0,'#e8e2d2');b(3,2,.1,-1.5,.4,4.8,'#ffffff');b(.1,2,2.4,4.8,.4,1,'#ffffff');b(1.6,3,.1,2.6,-.4,4.7,'#5a4a38');b(.1,3,2,-4.8,-.4,-1,'#6a553c');const g=new T.PMREMGenerator(R),t=g.fromScene(s,.03).texture;g.dispose();return t}
+// many small shapes as one mesh with a color per shape: far fewer things for a phone to draw
+const at3=(x,y,z,rx=0,ry=0,rz=0,sx=1,sy=sx,sz=sx)=>new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz)),new T.Vector3(sx,sy,sz));
+function fuse(list){const P=[],N=[],U=[],C=[],I=[];for(const[geo,m,color]of list){const n=P.length/3,p=geo.attributes.position,q=geo.attributes.normal,uv=geo.attributes.uv,v=new T.Vector3(),c=new T.Color(color||'#fff'),nm=new T.Matrix3().getNormalMatrix(m);
+  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m);P.push(v.x,v.y,v.z);v.fromBufferAttribute(q,i).applyMatrix3(nm).normalize();N.push(v.x,v.y,v.z);U.push(uv?uv.getX(i):0,uv?uv.getY(i):0);C.push(c.r,c.g,c.b)}
+  if(geo.index)for(const i of geo.index.array)I.push(n+i);else for(let i=0;i<p.count;i++)I.push(n+i)}
+ const o=new T.BufferGeometry();for(const[k,a,s]of[['position',P,3],['normal',N,3],['uv',U,2],['color',C,3]])o.setAttribute(k,new T.Float32BufferAttribute(a,s));o.setIndex(I);return o}
+const cube=(w,h,d,x,y,z,c)=>[new T.BoxGeometry(w,h,d),at3(x,y,z),c];
+const lying=(w,l,m,y,z)=>{const p=new T.Mesh(new T.PlaneGeometry(w,l),m);p.rotation.x=-Math.PI/2;p.position.set(0,y,z);return p};
+
+const frame=(w,h)=>{const s=new T.Shape([[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]].map(p=>new T.Vector2(...p))),a=w/2-BAR,b=h/2-BAR;s.holes.push(new T.Path([[-a,-b],[-a,b],[a,b],[a,-b]].map(p=>new T.Vector2(...p))));return new T.ExtrudeGeometry(s,{depth:.03,bevelEnabled:true,bevelThickness:.006,bevelSize:.006,bevelOffset:-.006,bevelSegments:2})};
+function make(i){if(made[i])return;const p=plan[i],st=p.st,H=st.H,g=new T.Group(),mir=new T.Group(),hits=[],color=p.r.wall,fm=lit(FR[p.r.frame]),mat=flat({map:kit.mat}),L={trims:[],woods:[],metal:[],pics:[],bright:[]},trims=L.trims,LT=isLit(p)||!!window.EXPORT,Q={walls:[]};made[i]={g,hits,mir,parts:[],art:[],lit:Q,src:window.EXPORT&&L};S.add(g);mir.scale.y=-1;g.add(mir);if(out)g.visible=false;
+ const add=(...o)=>g.add(...o),hit=(o,u)=>{Object.assign(o.userData,u);hits.push(o)};
+ furnishHouse(p,st,L,(v,rot)=>{const q=new T.Mesh(new T.PlaneGeometry(1.1,2.2),flat({}));q.position.set(v.x,1.1,v.z);q.rotation.y=rot;q.visible=false;add(q);hit(q,{out:1,wall:1,rot})});
+ for(const w of p.walls){const G=new T.Group(),M=new T.Group();for(const q of[G,M]){q.position.set(w.x,0,w.z);q.rotation.y=w.rot}g.add(G);mir.add(M);const m=flat({map:homeWall(w,p,st,LT)}),
+   b=(Q.walls.push(m),builder(L,new T.Matrix4().makeRotationY(w.rot).setPosition(w.x,0,w.z))),bar=st.wood?b.wood:b.box,
+   // the same thing again below the floor is its reflection in the polished wood
+   both=(geo,mt,x,y,z)=>{const o=new T.Mesh(geo,mt),r=new T.Mesh(geo,mt);for(const q of[o,r])q.position.set(x,y,z);G.add(o);M.add(r);return o};
+  for(const[a,c,lo,hi]of w.hole?[[-w.len/2,-DW/2,0,H],[DW/2,w.len/2,0,H],[-DW/2,DW/2,DH,H]]:[[-w.len/2,w.len/2,0,H]]){const q=new T.PlaneGeometry(c-a,hi-lo),uv=q.attributes.uv;
+   for(let j=0;j<4;j++)uv.setXY(j,(a+uv.getX(j)*(c-a)+w.len/2)/w.len,(lo+uv.getY(j)*(hi-lo))/H);hit(both(q,m,(a+c)/2,(lo+hi)/2,0),{wall:1,rot:w.rot});
+   if(!lo){const s=a+(a>-w.len/2?.1:0),e=c-(c<w.len/2?.1:0);bar(st.base,e-s,.12,.018,(s+e)/2,.06);bar(st.base,e-s,.02,.028,(s+e)/2,.012);if(st.rail)bar(st.rail,e-s,.055,.028,(s+e)/2,.58)}}
+  if(w.hole){for(const[x,y,bw,bh]of[[-DW/2-.05,DH/2+.05,.1,DH+.1],[DW/2+.05,DH/2+.05,.1,DH+.1],[0,DH+.05,DW,.1]])bar(st.frame,bw,bh,.035,x,y);
+   const to=w.k===1?i+1:i-1;
+   {const s=new T.Mesh(new T.PlaneGeometry(2.1,.2625),flat({map:sign(full(rooms[to]),color),transparent:true}));s.position.set(0,2.6,.006);s.renderOrder=4;G.add(s);hit(s,{door:to});
+    const q=new T.Mesh(new T.PlaneGeometry(DW+.2,DH+.1),flat({}));q.position.set(0,DH/2+.05,.035);q.visible=false;G.add(q);hit(q,{door:to})}}
+  for(const s of w.list){const[ow,oh]=outer(s.a),pm=flat({color:'#e9e7e0'}),piece=(geo,mt,z)=>{const o=both(geo,mt,s.x,s.y,z);hit(o,{k:s.k});return o};
+   made[i].parts.push(piece(frame(ow,oh),fm,0),piece(new T.PlaneGeometry(ow-BAR,oh-BAR),mat,.01));const o=piece(new T.PlaneGeometry(s.a.w*SC,s.a.h*SC),pm,.0125);made[i].art.push({c:s.a.c,k:s.k,m:pm,o,sharp:0})}}
+ const N=p.L,top=p.z0-N,F=FLOOR[st.floor],shiny=F[2]<1;
+ // floor: you can faintly see the room in the polished ones, with the light and corner shadows laid over them
+ let t=floorOf(st.floor).clone();t.needsUpdate=true;t.repeat.set(W/F[0],N/F[1]);const fl=lying(W,N,polish(flat({map:t,transparent:shiny,opacity:F[2]}),shiny),0,p.mid);Q.floor=fl.material;fl.renderOrder=1;add(fl);hit(fl,{floor:1});if(!shiny)mir.visible=false;
+ if(!LT){const sh=lying(W,N,flat({transparent:true,depthWrite:false,map:homeLight(N,color,p,st)}),.003,p.mid);sh.renderOrder=2;add(sh)}
+ if(i<plan.length-1){t=floorOf(st.floor).clone();t.needsUpdate=true;t.repeat.set(DW/F[0],JAMB/F[1]);const z=top-JAMB/2,f=lying(DW,JAMB,flat({map:t,color:'#cfc8c0'}),0,z);add(f);hit(f,{floor:1});
+  for(const x of[-1,1])trims.push(cube(.1,DH+.1,JAMB+.02,x*(DW/2+.053),DH/2+.05,z,st.frame));trims.push(cube(DW+.02,.1,JAMB+.02,0,DH+.053,z,st.frame))}
+ // ceiling: flat, under the roof's slope, or with the family room's two skylights
+ const sw=1.2,quad=(a,m)=>{const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(a.flat(),3));q.setAttribute('uv',new T.Float32BufferAttribute(a.flatMap(v=>[(v[0]+W/2)/W,(p.z0-v[2])/N]),2));q.setIndex([0,1,2,0,2,3]);const o=new T.Mesh(q,m);add(o);hit(o,{up:1});return o},cm=Q.ceil=flat({map:st.roof?kit.roof:LT?null:kit.ceil,color:st.roof?'#fff':mix('#ffffff',color,.16),side:T.DoubleSide}),level=(x0,x1,z0,z1)=>quad([[x0,H,z0],[x1,H,z0],[x1,H,z1],[x0,H,z1]],cm);
+ if(st.side){const f=st.flat,y=st.side;level(-f,f,p.z0,top);for(const e of[-1,1])quad([[e*W/2,y,p.z0],[e*f,H,p.z0],[e*f,H,top],[e*W/2,y,top]],e<0?cm:cm);const l=Math.hypot(W/2-f,H-y),an=Math.atan2(H-y,W/2-f),n=Math.max(2,Math.round(N/1.22)),c=st.roof?BROWN:mix(color,'#5a4a2a',.25),bw=st.roof?.05:.02;for(let j=1;j<n;j++){const z=p.z0-N*j/n;for(const e of[-1,1])L.trims.push([UNIT().box,at3(e*(W/2+f)/2,(H+y)/2-.004,z,0,0,-e*an,l,.012,bw),c]);trims.push(cube(2*f,.012,bw,0,H-.005,z,c))}for(const e of[-1,1])trims.push(cube(.05,.02,N,e*f,H-.008,p.mid,c))}
+ else if(st.sky){level(-W/2,-sw/2,p.z0,top);level(sw/2,W/2,p.z0,top);let z=p.z0;for(const[s0,s1]of skies(p)){level(-sw/2,sw/2,z,s0);z=s1;const o=new T.Mesh(new T.PlaneGeometry(sw,s0-s1),flat({map:kit.sky}));o.rotation.x=Math.PI/2;o.position.set(0,H+.5,(s0+s1)/2);add(o);hit(o,{up:1});for(const x of[-1,1])L.bright.push(cube(.04,.52,s0-s1+.08,x*(sw/2+.02),H+.26,(s0+s1)/2,x<0?'#f4f2ea':'#e8e4d8'));for(const e of[s0+.02,s1-.02])L.bright.push(cube(sw,.52,.04,0,H+.26,e,'#efece2'))}level(-sw/2,sw/2,z,top)}
+ else level(-W/2,W/2,p.z0,top);
+ for(const[k,m]of[['trims',LT?kit.plain:kit.paint2],['woods',LT?kit.woodlit:kit.wood],['metal',kit.metal],['pics',kit.pics],['bright',kit.plain]])if(L[k].length){const q=Q[k]=fuse(L[k]);add(new T.Mesh(q,m));if(shiny&&k!=='bright')mir.add(new T.Mesh(q,m))}
+ furnish(p,g,color,LT&&Q);lighten(i);if(isLit(p))shine(i).catch(e=>console.warn('light',e));
+ for(const a of made[i].art)load(a.c,TH[a.c],380).then(x=>{if(a.sharp||!made[i])return x.dispose();put(a,x)})}
+
+/* ---------- furniture and plants: made once, shared by every room, never in the way of a tap ---------- */
+let kit=null;
+function furnish(p,g,color,Q){const zN=p.z0-p.L,put=(geo,m,x,z,ry=0,s=1)=>{const o=new T.Mesh(geo,m);o.userData.keep=1;o.position.set(x,0,z);o.rotation.y=ry;o.scale.setScalar(s);g.add(o)},
+  shade=(w,l,x,z,y=.006)=>{if(Q)return;const o=new T.Mesh(kit.plane,kit.blob);o.userData.keep=1;o.rotation.x=-Math.PI/2;o.position.set(x,y,z);o.scale.set(w,l,1);o.renderOrder=3;g.add(o)};
+ const grow={tree(x,z,r){shade(.95,.95,x,z);put(kit.treePot,kit.paint,x,z);put(kit.treeLeaves,kit.leaf,x,z,r)},snake(x,z,r){shade(.75,.75,x,z);put(kit.snakePot,kit.paint,x,z);put(kit.snake,kit.blade,x,z,r)},
+  stand(x,z,r){shade(.7,.7,x,z);put(kit.stand,kit.paint,x,z);put(kit.vase,kit.paint,x,z,r);put(kit.sprigs,kit.leaf,x,z,r)}},st=p.st;
+ for(const[k,x,d,r]of st.plants)grow[k](x,d<0?p.z0+d:zN+d,r); // distance from the north wall, or from the south one when negative
+ if(st.rug){const rl=Math.min(3.1,p.L*.42),rug=lying(2.05,rl,flat({map:rugTex(st.rug,rl/2.05)}),.009,p.mid);g.add(rug);if(Q)Q.rug={m:rug.material,size:[2.05,rl]};shade(2.45,rl+.4,0,p.mid,.005)}
+ if(st.bench){const bl=Math.min(1.5,p.L*.26);shade(.95,bl+.5,0,p.mid,.012);const o=new T.Mesh(bench(bl),kit.paint);o.position.set(0,0,p.mid);g.add(o)}}
+
+/* ---------- visitors: they stand back from the walls, taps go straight through them ---------- */
+// [person, side they look at, how far from the middle line, turn, dog]
+const CROWD=[[['ann',-1,1.6,.25,'golden'],['cole',1,1.85,-.2]],[['rose',1,1.95,.2,'cream'],['walt',-1,2,.15]],[['bill',1,1.85,.1,'riley']],[['sam',1,1.85,.1,'orange'],['mia',-1,1.75,.2]],[['cole',-1,1.85,.2,'golden'],['june',1,1.8,-.25]],[['cole',-1,1.85,.2]],[['sam',1,1.85,.1,'orange'],['ann',-1,1.6,.25]],[['walt',-1,2,.15,'cream'],['mia',1,1.75,-.2]]];
+const files={},people=[];let pace=0,slowRun=0,fastest=0;
+window.VISITOR=(n,d)=>{files[n]=d};
+const fetchOne=n=>files[n]?Promise.resolve(files[n]):script('who/'+n+'.js',()=>files[n]).then(()=>files[n]);
+// Seen from the doorway there is a gap between the far wall's paintings and the side wall's: people stand in it.
+function clear(p,side,x){const from=door(p.i),far=p.walls[1],wall=p.walls[side<0?0:2],w=a=>outer(a)[0]/2+.05;let a=DW/2+.2,b=p.z0-p.L+.6;
+ for(const s of far.list)if(s.c.x*side>0)a=Math.max(a,s.c.x*side+w(s.a));b=Math.min(...wall.list.map(s=>s.c.z-w(s.a)),p.z0-1.5);
+ const A=Math.atan(a/(from.z-p.z0+p.L)),B=Math.atan(W/2/(from.z-b)),t=Math.tan(A+(B-A)*.5);x=Math.min(x,1.5);return[side*x,Math.max(p.z0-p.L+1.3,from.z-x/t)]}
+async function guests(){ // one at a time, nearest room first, once the paintings are on their way
+ if(guests.on)return;guests.on=true;try{for(;;){const want=[ri,ri+1,ri-1].flatMap(i=>made[i]&&plan[i]?CROWD[i%CROWD.length].map((c,k)=>({i,k,c})):[]).find(o=>!people.some(p=>p.i===o.i&&p.k===o.k)&&!guests['x'+o.c[0]]);
+   if(!want)break;const[n,side,dz,turn,dog]=want.c;try{const a=[await fetchOne(n)];if(dog)a.push(await fetchOne(dog));if(!made[want.i]||people.some(p=>p.i===want.i&&p.k===want.k))continue;
+    const p=plan[want.i],g=new T.Group(),v=makeVisitor(T,a[0]),[x,z]=clear(p,side,dz),face=side*Math.PI/2+turn,o={i:want.i,k:want.k,g,all:[v],x,z,off:want.i*3.1+want.k*1.7};
+    v.group.position.set(x,0,z);v.group.rotation.y=face;g.add(v.group);const foot=(w,l,x,z,ry)=>{const b=new T.Mesh(kit.plane,kit.blob);b.rotation.set(-Math.PI/2,0,ry);b.position.set(x,.014,z);b.scale.set(w,l,1);b.renderOrder=3;g.add(b)};foot(.95,.75,x,z,face);
+    if(dog){const d=makeVisitor(T,a[1]),dx=side*.93,dzz=z+.05,df=side*.42;o.x=side*1.25;d.group.position.set(dx,0,dzz);d.group.rotation.y=df;g.add(d.group);foot(.6,1.25,dx,dzz,df);o.all.push(d);
+     const hand=side>0?1:0,lead=new T.Mesh(new T.BufferGeometry(),kit.lead),N=14,pt=new Float32Array((N+1)*4*3),ix=[];for(let i=0;i<N;i++)for(let j=0;j<4;j++){const q=i*4+j,w=i*4+(j+1)%4;ix.push(q,w,q+4,w,w+4,q+4)}lead.geometry.setAttribute('position',new T.BufferAttribute(pt,3));lead.geometry.setIndex(ix);lead.frustumCulled=false;g.add(lead);
+     const A=new T.Vector3(),B=new T.Vector3(),C=new T.Vector3();o.lead=()=>{v.spot(a[0].hands[hand],A);d.spot(a[1].clip,B);for(let i=0;i<=N;i++){const t=i/N;C.lerpVectors(A,B,t);C.y-=Math.sin(Math.PI*t)*.13;for(let j=0;j<4;j++){const c=(j*Math.PI)/2;pt.set([C.x+Math.cos(c)*.005,C.y+Math.sin(c)*.005,C.z+Math.cos(c)*.005],(i*4+j)*3)}}lead.geometry.attributes.position.needsUpdate=true;}}
+    await Promise.all(o.all.map(q=>q.ready));people.push(o);S.add(g);act(performance.now()/1000,true);draw()}catch(e){guests['x'+n]=1}}}finally{guests.on=false}}
+// Moves the visitors in and near this room; anyone the viewer is about to walk through steps out of sight.
+const inWay=o=>{const s=at>=0&&spots[at];if(!s)return false;const c=eye(),dx=s.c.x-c.x,dz=s.c.z-c.z,u=Math.max(0,Math.min(1,((o.x-c.x)*dx+(o.z-c.z)*dz)/(dx*dx+dz*dz||1)));return Math.hypot(c.x+dx*u-o.x,c.z+dz*u-o.z)<(o.lead?1.05:.75)};
+function act(t,all){let live=false;const me=eye();for(const o of people){const near=Math.abs(o.i-ri)<=1&&!!made[o.i],d=Math.hypot(me.x-o.x,me.z-o.z);o.g.visible=!out&&near&&d>(o.lead?1:.75)&&!inWay(o);if(!o.g.visible||(!all&&(still||pace>1)))continue;live=true;for(const v of o.all)v.pose(t+o.off);if(o.lead)o.lead()}return live&&!still&&pace<2}
+// On a slow phone the long coats get thinner first, then everyone stands still.
+function pacing(ms){if(ms>400)return;slowRun=ms>62?slowRun+1:Math.max(0,slowRun-2);if(slowRun>24&&pace<2&&!window.KEEPBEST){slowRun=0;pace++;for(const o of people)for(const v of o.all)v.thin(pace)}}
+
+function rugTex(color,ratio){return tex(512,Math.round(512*ratio),(x,w,h)=>{const hsl={};new T.Color(color).getHSL(hsl);const deep=`hsl(${hsl.h*360} ${Math.min(45,hsl.s*100)}% 24%)`,mid=`hsl(${hsl.h*360} ${Math.min(34,hsl.s*80)}% 42%)`,cream='#d9cdb4',rust='#9a4f35',gold='#b98f4e';
+ x.fillStyle=cream;x.fillRect(0,0,w,h);const f=14;x.fillStyle=deep;x.fillRect(0,f,w,h-2*f);const inset=(d,c)=>{x.fillStyle=c;x.fillRect(d,f+d,w-2*d,h-2*f-2*d)};inset(12,cream);inset(17,rust);inset(62,cream);inset(67,deep);
+ const dia=(cx,cy,a,b,c)=>{x.fillStyle=c;x.beginPath();x.moveTo(cx,cy-b);x.lineTo(cx+a,cy);x.lineTo(cx,cy+b);x.lineTo(cx-a,cy);x.fill()};
+ // border flowers
+ const nx=9,ny=Math.round(9*ratio);for(let i=0;i<nx;i++)for(const y of[f+40,h-f-40]){const cx=40+(w-80)*i/(nx-1);dia(cx,y,15,15,gold);dia(cx,y,8,8,deep)}for(let i=1;i<ny-1;i++)for(const cx of[40,w-40]){const y=f+40+(h-2*f-80)*i/(ny-1);dia(cx,y,15,15,gold);dia(cx,y,8,8,deep)}
+ // field: a lattice of small motifs with three medallions
+ x.save();x.beginPath();x.rect(70,f+70,w-140,h-2*f-140);x.clip();for(let r=0,y=f+90;y<h-f-60;y+=34,r++)for(let cx=88+(r%2)*21;cx<w-70;cx+=42){dia(cx,y,8,11,mid);dia(cx,y,3,4,cream)}
+ const n=Math.max(1,Math.round(ratio*1.6));for(let i=0;i<n;i++){const cy=h/2+(i-(n-1)/2)*(h-250)/n;for(const[a,b,c]of[[112,104,cream],[105,97,rust],[78,72,cream],[72,66,deep],[44,40,gold],[34,31,rust],[14,13,cream]])dia(w/2,cy,a,b,c)}x.restore();
+ // woven texture and fringe
+ for(let y=f;y<h-f;y+=2){x.fillStyle=y%4?'#00000012':'#ffffff0d';x.fillRect(0,y,w,1)}for(let i=0;i<9000;i++){x.fillStyle=i%2?'#0000001c':'#ffffff14';x.fillRect(i*7919%w,f+i*104729%(h-2*f),3,1)}
+ for(let i=0;i<w;i+=5){x.fillStyle='#6b5a44';x.fillRect(i,0,1.5,f);x.fillRect(i,h-f,1.5,f)}})}
+const slab=(w,l,h,r)=>{const s=new T.Shape(),a=w/2-r,b=l/2-r,e=Math.min(.02,r*.8);s.absarc(a-e,b-e,r,0,Math.PI/2);s.absarc(-a+e,b-e,r,Math.PI/2,Math.PI);s.absarc(-a+e,-b+e,r,Math.PI,Math.PI*1.5);s.absarc(a-e,-b+e,r,Math.PI*1.5,Math.PI*2);const o=new T.ExtrudeGeometry(s,{depth:h-2*e,bevelEnabled:true,bevelSize:e,bevelThickness:e,bevelSegments:3,curveSegments:5});o.rotateX(-Math.PI/2);o.translate(0,e,0);return o};
+function bench(l){const n=Math.max(2,Math.round(l/.42)),q=l/n,o=[],hide=['#84482a','#7f4427','#884c2d'];for(let i=0;i<n;i++)for(const x of[-.12,.12])o.push([slab(.235,q-.006,.1,.03),at3(x,.36,(i-(n-1)/2)*q),hide[(i+(x>0))%3]]);
+ o.push(cube(.44,.045,l-.04,0,.335,0,'#4a3222'));for(const x of[-1,1])for(const z of[-1,1])o.push([new T.CylinderGeometry(.02,.013,.32,10),at3(x*.17,.16,z*(l/2-.14),z*.1,0,x*-.1),'#4a3222']);return fuse(o)}
+function stock(rnd){const r=(a,b)=>a+rnd()*(b-a),one=(o,...k)=>{o.anisotropy=8;return o};
+ const leafTex=tex(128,256,(x,w,h)=>{x.clearRect(0,0,w,h);const p=new Path2D('M64 254C20 200 2 130 14 70C22 30 44 8 64 2C84 8 106 30 114 70C126 130 108 200 64 254Z');let g=x.createLinearGradient(0,0,w,0);g.addColorStop(0,'#a9b9a0');g.addColorStop(.49,'#dfe8d4');g.addColorStop(.52,'#8fa386');g.addColorStop(1,'#c3d0b8');x.fillStyle=g;x.fill(p);x.save();x.clip(p);x.strokeStyle='#f3f7e4a0';x.lineWidth=2;for(let y=20;y<250;y+=24){x.beginPath();x.moveTo(64,y+20);x.quadraticCurveTo(30,y+4,6,y-22);x.moveTo(64,y+20);x.quadraticCurveTo(98,y+4,122,y-22);x.stroke()}x.lineWidth=5;x.strokeStyle='#f6f8e6';x.beginPath();x.moveTo(64,256);x.lineTo(64,10);x.stroke();x.restore()});
+ const bladeTex=tex(64,256,(x,w,h)=>{x.clearRect(0,0,w,h);const p=new Path2D('M14 256C2 170 6 80 32 0C58 80 62 170 50 256Z');x.fillStyle='#3f6b46';x.fill(p);x.save();x.clip(p);for(let y=0;y<h;y+=9){x.fillStyle=y%18?'#8fae8060':'#1f3f2a70';x.beginPath();x.moveTo(0,y);for(let i=0;i<=8;i++)x.lineTo(i*8,y+Math.sin(i*2.1+y)*4);x.lineTo(64,y+5);x.lineTo(0,y+5);x.fill()}x.strokeStyle='#d3cf86';x.lineWidth=7;x.stroke(p);x.restore()});
+ const card=(w,l,bend,fold,n=4)=>{const g=new T.PlaneGeometry(w,l,2,n);g.translate(0,l/2,0);const p=g.attributes.position;for(let i=0;i<p.count;i++){const v=p.getY(i)/l,u=Math.abs(p.getX(i))/(w/2);p.setZ(i,-bend*l*v*v+fold*w*u);p.setY(i,p.getY(i)*(1-bend*bend*.35*v))}g.computeVertexNormals();return g};
+ // a fiddle-leaf fig in a tapered pot
+ const pot=(c,ra,rb,h)=>[new T.LatheGeometry([[0,0],[rb,0],[rb+.008,.01],[ra-.006,h-.01],[ra,h],[ra-.02,h],[ra-.026,h-.04],[0,h-.04]].map(p=>new T.Vector2(...p)),28),at3(0,0,0),c],soil=(rr,y)=>[new T.CircleGeometry(rr,20),at3(0,y,0,-Math.PI/2),'#35261b'];
+ const treePot=[pot('#e6e0d4',.17,.125,.34),soil(.15,.305)],leaves=[],greens=['#4f7d3f','#5c8c48','#436f3a','#6c9a50','#3b6636'];
+ for(const[ax,az,top]of[[.02,.01,1.72],[-.07,.05,1.42],[.06,-.06,1.2]]){const c=new T.CatmullRomCurve3([[0,.3,0],[ax*.6,.7,az*.4],[ax*1.3,top*.75,az*1.4],[ax,top,az]].map(p=>new T.Vector3(...p)));treePot.push([new T.TubeGeometry(c,14,.011,6),at3(0,0,0),'#6d5642']);
+  for(let j=0;j<20;j++){const t=.42+.58*j/19,q=c.getPoint(t),a=j*2.4+ax*40,l=r(.17,.25)*(j>16?.75:1);leaves.push([card(l*.66,l,r(.25,.6),.13),new T.Matrix4().makeRotationY(a).setPosition(q).multiply(at3(0,0,0,r(.55,1.15)*(j>17?.4:1))),greens[Math.floor(rnd()*5)]])}}
+ const blades=[],snakePot=[pot('#2f3a3c',.15,.115,.27),soil(.13,.235)];for(let i=0;i<17;i++){const a=i*2.4,d=.02+.075*Math.sqrt(i/17),h=r(.55,.95)*(1-d*2);blades.push([card(.075,h,r(.02,.14),.16),new T.Matrix4().makeRotationY(a).setPosition(Math.sin(a)*d,.22,Math.cos(a)*d).multiply(at3(0,0,0,r(.02,.16),r(-.8,.8))),['#fff','#e3efdc','#cfe0c8'][i%3]])}
+ // a pedestal with a vase of branches and blossom
+ const ph=.92,stand=[cube(.34,ph-.1,.34,0,ph/2,0,'#efece4'),cube(.4,.06,.4,0,.03,0,'#e7e3d9'),cube(.4,.05,.4,0,ph-.025,0,'#f6f3ec')],vase=[[new T.LatheGeometry([[0,0],[.055,0],[.09,.06],[.1,.12],[.075,.2],[.036,.25],[.034,.28],[.046,.3],[.038,.3],[.026,.27],[0,.26]].map(p=>new T.Vector2(...p)),30),at3(0,ph,0),'#3f6f86']],sprigs=[];
+ const petal=card(.026,.03,-.5,.2,2);
+ for(let i=0;i<9;i++){const a=i*2.4,s=i?r(.12,.24):.03,h=r(.32,.52),c=new T.CatmullRomCurve3([[0,.26,0],[Math.sin(a)*s*.35,.26+h*.5,Math.cos(a)*s*.35],[Math.sin(a)*s,.26+h,Math.cos(a)*s]].map(p=>new T.Vector3(p[0],p[1]+ph,p[2])));vase.push([new T.TubeGeometry(c,8,.0035,5),at3(0,0,0),'#6b6a45']);
+  if(i%3===0)for(let j=0;j<12;j++){const q=c.getPoint(.4+.6*j/11),l=r(.05,.075);sprigs.push([card(l*.72,l,.3,.1,2),new T.Matrix4().makeRotationY(j*2.4).setPosition(q).multiply(at3(0,0,0,r(.8,1.3))),['#7f9f86','#6f9079','#93ae95'][j%3]])}
+  else for(let j=0;j<6;j++){const q=c.getPoint(.5+.5*j/5);q.x+=r(-.03,.03);q.z+=r(-.03,.03);const tone=['#f3c9cf','#f8e3e1','#e9a9b5'][(i+j)%3],m=new T.Matrix4().makeRotationFromEuler(new T.Euler(r(-.9,.9),r(0,6),r(-.9,.9))).setPosition(q);for(const[n,tilt,z]of[[6,1.15,1],[5,.55,.8]])for(let e=0;e<n;e++)vase.push([petal,m.clone().multiply(at3(0,0,0,0,e*6.283/n)).multiply(at3(0,0,0,tilt,0,0,z)),tone]);vase.push([new T.IcosahedronGeometry(.007,0),m,'#d9a441'])}}
+ const L=o=>new T.MeshLambertMaterial(o);
+ const gr=grain();return{wood:L({map:gr,vertexColors:true}),woodlit:flat({map:gr,vertexColors:true}),metal:new T.MeshStandardMaterial({vertexColors:true,metalness:.85,roughness:.3,envMap:roomShine(),envMapIntensity:1.25}),pics:flat({map:sheet(),vertexColors:true,side:T.DoubleSide}),roof:tex(1024,1024,(x,w,h)=>{x.fillStyle='#a5622f';x.fillRect(0,0,w,h);COVER.cedar(x,w,h,170)}),treePot:fuse(treePot),treeLeaves:fuse(leaves),snakePot:fuse(snakePot),snake:fuse(blades),stand:fuse(stand),vase:fuse(vase),sprigs:fuse(sprigs),plane:new T.PlaneGeometry(1,1),
+  paint:L({vertexColors:true,side:T.DoubleSide}),paint2:L({vertexColors:true}),plain:flat({vertexColors:true}),leaf:L({map:leafTex,alphaTest:.5,side:T.DoubleSide,vertexColors:true}),blade:L({map:bladeTex,alphaTest:.5,side:T.DoubleSide,vertexColors:true}),lead:L({color:'#7a3f2a',side:T.DoubleSide}),blob:flat({transparent:true,depthWrite:false,map:shadow.blob}),
+  mat:tex(256,256,(x,w,h)=>{x.fillStyle='#fbfaf5';x.fillRect(0,0,w,h);for(const[a,b,c,d,s]of[[0,0,0,26,.34],[0,0,20,0,.2],[w,0,w-14,0,.12],[0,h,0,h-10,.08]]){const g=x.createLinearGradient(a,b,c,d);g.addColorStop(0,`rgba(40,30,20,${s})`);g.addColorStop(1,'rgba(40,30,20,0)');x.fillStyle=g;x.fillRect(0,0,w,h)}}),
+  ceil:tex(256,256,(x,w,h)=>{x.fillStyle='#e9e8e2';x.fillRect(0,0,w,h);for(const[a,b,c,d]of[[0,0,50,0],[w,0,w-50,0],[0,0,0,30],[0,h,0,h-30]]){const g=x.createLinearGradient(a,b,c,d);g.addColorStop(0,'rgba(60,58,50,.34)');g.addColorStop(1,'rgba(60,58,50,0)');x.fillStyle=g;x.fillRect(0,0,w,h)}}),
+  sky:tex(256,512,(x,w,h)=>{const g=x.createLinearGradient(0,0,w,h);g.addColorStop(0,'#dcebf5');g.addColorStop(.5,'#f7fbfd');g.addColorStop(1,'#cfe3f1');x.fillStyle=g;x.fillRect(0,0,w,h);x.filter='blur(22px)';x.fillStyle='#fff';for(let i=0;i<9;i++){x.beginPath();x.ellipse(rnd()*w,rnd()*h,50+rnd()*50,20+rnd()*24,0,0,7);x.fill()}})}}
+const put=(a,x)=>{if(a.m.map)a.m.map.dispose();a.m.map=x;a.m.color.set('#fff');a.m.needsUpdate=true;draw()};
+const load=(c,u,max)=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),t=tex(Math.round(i.width*k),Math.round(i.height*k),(x,w,h)=>{x.imageSmoothingQuality='high';x.drawImage(i,0,0,w,h)});t.anisotropy=R.capabilities.getMaxAnisotropy();ok(t)};i.onerror=no;i.src=u});
+function wipe(i){const m=made[i];if(!m)return;if(m.maps)for(const t of m.maps)t.dispose();delete made[i];S.remove(m.g);const done=new Set();const own=new Set([kit.paint,kit.paint2,kit.plain,kit.mat,kit.ceil,kit.sky,kit.wood,kit.woodlit,kit.metal,kit.pics]);m.g.traverse(o=>{if(o.userData.keep)return;if(o.geometry)o.geometry.dispose();const q=o.material;if(q&&!done.has(q)&&!own.has(q)){done.add(q);if(q.map&&!own.has(q.map)&&q.map!==kit.ceil&&q.map!==kit.roof&&q.map!==kit.sky)q.map.dispose();q.dispose()}})}
+// Keep this room and its neighbors built. Small pictures are enough from across the room,
+// so the large ones load only for paintings close by, the one being visited and the next one.
+function enter(i){ri=i;mark();for(const k of Object.keys(made))if(k<i-1||k>i+2)wipe(+k);for(const k of[i,i+1,i-1,i+2])if(plan[k])make(k);if(vr)for(const k of Object.keys(made))lighten(+k);draw();
+ for(const[k,o]of Object.entries(made))if(+k!==i)for(const a of o.art)if(a.sharp===1){a.sharp=0;load(a.c,TH[a.c],380).then(x=>a.sharp?x.dispose():put(a,x))}
+ sharpen()}
+let working=false;
+async function sharpen(){if(working)return;working=true;for(;;){let best=null,far=vr?2.4:1.7;const me=eye();
+  for(const o of Object.values(made))for(const a of o.art){if(a.sharp)continue;const d=a.k===at?0:at>=0&&a.k===at+1?.01:spots[a.k].room===ri?spots[a.k].c.distanceTo(me):9;if(d<far){far=d;best=a}}
+  if(!best)break;best.sharp=2;try{const x=await load(best.c,await picture(best.c),vr?1400:900);if(best.sharp!==2)x.dispose();else{best.sharp=1;put(best,x)}}catch(e){best.sharp=3}}
+ working=false;guests()}
+
+const mark=()=>[...$('rooms').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===ri));
+const door=i=>V(0,plan[i].z0-(i?.75:.5));
+function rebuild(){stale=false;const c=spots[at]&&spots[at].a.c;for(const k of Object.keys(made))wipe(+k);for(const o of people.splice(0)){S.remove(o.g);for(const v of o.all)v.drop()}layout();go=null;at=lastAt=-1;
+ $('rooms').replaceChildren(...plan.map(p=>{const b=el('button',{onclick:()=>{$('hint').hidden=true;jump(p.i)}},el('i'),el('span',{},...(p.st.place?[el('b',{textContent:p.st.place+': '}),p.r.name]:[p.r.name])));b.style.setProperty('--c',p.st.low||p.r.wall);return b}));mark();
+ const k=c?spots.findIndex(s=>s.a.c===c):-1;if(k>=0){visit(k,true)}else{ri=Math.min(ri,plan.length-1);stand(ri)}}
+let tour=false;const n0=()=>spots.length;
+function stand(i){inside();tour=false;at=-1;lastAt=-1;go=null;cam.position.copy(door(i));yaw=0;pitch=-.02;enter(i);label();draw()}
+function blink(f){if(still)return f();$('fade').classList.add('on');setTimeout(()=>{f();requestAnimationFrame(()=>$('fade').classList.remove('on'))},290)}
+const jump=i=>blink(()=>stand(i));
+function fit(){const r=$('walk').getBoundingClientRect(),b=$('bar').offsetHeight,top=$('rooms').offsetHeight,h=r.height-b-top;if(!r.width||h<=0||!R||vr)return;$('walk').style.setProperty('--bar',b+'px');$('walk').style.setProperty('--top',top+'px');$('c').style.height=h+'px';R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(r.width,h,false);cam.aspect=r.width/h;cam.fov=cam.aspect<.8?72:cam.aspect<1.3?64:56;cam.updateProjectionMatrix();if(at>=0&&!go)visit(at,true);draw()}
+
+/* ---------- walking ---------- */
+const turnBy=(a,b)=>((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
+const roomAt=z=>{for(const p of plan)if(z>p.z0-p.L-JAMB/2)return p.i;return plan.length-1};
+function walkTo(p,y,pt,now){const from=cam.position.clone(),pts=[from],a=roomAt(from.z),b=roomAt(p.z);
+ if(now||still||Math.abs(a-b)>1){const f=()=>{cam.position.copy(p);yaw=y;pitch=pt;go=null;if(ri!==b||!made[b])enter(b);draw()};now||still?f():blink(f);return}
+ if(a!==b){const n=Math.min(a,b),e=plan[n].z0-plan[n].L,w=[V(0,e+.5),V(0,e-JAMB-.5)];pts.push(...(b>a?w:w.reverse()))}
+ pts.push(p);const seg=[0];for(let i=1;i<pts.length;i++)seg.push(seg[i-1]+pts[i].distanceTo(pts[i-1]));const far=seg[seg.length-1],d=turnBy(yaw,y);
+ go={pts,seg,far,y,y0:yaw,d,p0:pitch,pt,t:0,multi:a!==b,len:Math.min(5,.7+far*.34+Math.abs(d)*.25)};draw()}
+function visit(i,now){if(out)inside();at=lastAt=i;const s=spots[i],[w,h]=outer(s.a),v=Math.tan(cam.fov*Math.PI/360),d=Math.min(W/2,Math.max((w/2+.05)/(v*cam.aspect),(h/2+.06)/v,.5));walkTo(s.c.clone().addScaledVector(s.nn,d),s.rot,0,now);label();sharpen()}
+function nextSpot(){const p=plan[ri];if(at>=0)return at+1;if(lastAt>=0&&spots[lastAt].room===ri)return Math.min(lastAt+1,spots.length-1);return p.first}
+function label(){if(out){$('t').textContent='Mom’s house';$('s').textContent=num(n0())+' in '+plan.length+' rooms';$('zoom').hidden=$('exit').hidden=$('pad').hidden=true;$('back').disabled=true;$('next').disabled=false;$('next').textContent='Come on in';const b=$('bar').offsetHeight;if(b!==label.b){label.b=b;fit()}return}const s=spots[at],p=plan[s?s.room:ri],n=spots.length;$('t').textContent=s?s.a.t:full(p.r);$('s').textContent=s?[s.a.c,size(s.a),(at-p.first+1)+' of '+p.n+' in '+p.r.name].filter(Boolean).join(' · '):p.n?num(p.n)+' in this room':'Nothing is hanging here yet';
+ $('zoom').hidden=$('exit').hidden=!s;$('pad').hidden=!!s;$('exit').textContent=tour?'Exit tour':'Step back';$('back').disabled=!n||at===0||(at<0&&ri===0&&lastAt<0);$('next').disabled=!n;$('next').textContent=at<0?(lastAt>=0&&spots[lastAt].room===ri?'Continue the tour':'Start the tour'):at===n-1?'Back to the start':'Next';const b=$('bar').offsetHeight;if(b!==label.b){label.b=b;fit()}}
+$('next').onclick=()=>{$('hint').hidden=true;if(out)return goIn();const k=nextSpot();tour=true;k>=spots.length?jump(0):visit(k)};
+$('back').onclick=()=>{const k=at>=0?at-1:lastAt>=0&&spots[lastAt].room===ri?lastAt:plan[ri].first-1;if(k>=0){tour=true;visit(k)}};
+// Leaving a painting: the tour goes back to the way in, otherwise a few steps back from the same wall.
+function leave(){if(at<0||out)return;const s=spots[at],p=plan[s.room],was=tour;tour=false;at=-1;
+ if(was)walkTo(door(s.room),0,-.02);else walkTo(inRoom(p,s.c.clone().addScaledVector(s.nn,3.4)),s.rot,0);label()}
+$('exit').onclick=leave;
+$('zoom').onclick=()=>zoom(spots[at].a);
+const loose=()=>{if(out)return;go=null;tour=false;if(at>=0){at=-1;label()}};
+const inRoom=(p,v)=>V(...dodge(p,Math.max(-W/2+.5,Math.min(W/2-.5,v.x)),Math.max(p.z0-p.L+.5,Math.min(p.z0-.5,v.z))));
+// Through a doorway: going on, stop just inside and look ahead; going back, look back down that room.
+function through(to){loose();const p=plan[to];to>ri?walkTo(door(to),0,-.02):walkTo(V(0,p.z0-p.L+.6),Math.PI,-.02);label()}
+function bound(x0,z0,x,z){const p=plan[roomAt(z0)],e=.42,n=p.z0-e,s=p.z0-p.L+e,gap=DW/2-.25,ok=Math.abs(x0)<=gap+.02;
+ const north=p.i<plan.length-1,south=p.i>0;if(z>n&&!(south&&ok))z=n;if(z<s&&!(north&&ok))z=s;x=Math.max(-W/2+e,Math.min(W/2-e,x));if(z>n||z<s)x=Math.max(-gap,Math.min(gap,x));return dodge(p,x,z)}
+function step(x,z){if(out)return goIn();[x,z]=bound(cam.position.x,cam.position.z,x,z);cam.position.set(x,cam.position.y+(EYE-cam.position.y)*.15,z)}
+function tick(now){queued=false;if(vr)return;const dt=Math.min(.05,(now-last)/1000||.016);last=now;let more=false;
+ if(go){const g=go;g.t=Math.min(1,g.t+dt/g.len);const e=g.t<.5?2*g.t**2:1-((2-2*g.t)**2)/2,q=e*g.far;let i=1;while(i<g.pts.length-1&&q>g.seg[i])i++;const l=g.seg[i]-g.seg[i-1];cam.position.lerpVectors(g.pts[i-1],g.pts[i],l?(q-g.seg[i-1])/l:1);
+  if(g.multi){const v=g.pts[i].clone().sub(g.pts[i-1]),want=i===g.pts.length-1&&g.t>.55?g.y:Math.atan2(-v.x,-v.z);yaw+=turnBy(yaw,want)*(1-Math.exp(-dt*4.5));if(g.t===1){const r=turnBy(yaw,g.y);if(Math.abs(r)<.003){yaw=g.y;go=null}}}else{yaw=g.y0+g.d*e;if(g.t===1)go=null}
+  if(!go&&g.done){g.done();more=true}
+  if(!go&&spot.visible)spot.visible=false;
+  pitch=g.p0+(g.pt-g.p0)*e;more=true}
+ const f=(keys.ArrowUp||keys.w?1:0)-(keys.ArrowDown||keys.s?1:0),t=(keys.ArrowLeft||keys.a?1:0)-(keys.ArrowRight||keys.d?1:0);
+ if(out&&(f||t))goIn();else if(f||t){yaw+=t*dt*1.5;step(cam.position.x-Math.sin(yaw)*f*dt*1.9,cam.position.z-Math.cos(yaw)*f*dt*1.9);more=true}
+ const k=out?ri:roomAt(cam.position.z);if(k!==ri){enter(k);if(at<0)label()}
+ cam.rotation.set(pitch,yaw,0);if(view!=='walk')return;const t0=now||performance.now(),live=people.length&&act(t0/1000);R.render(S,cam);
+ if(live&&tick.was)pacing(t0-tick.was);tick.was=live?t0:0;
+ if(more)draw();else{sharpen();if(live&&!tick.wait){tick.wait=true;setTimeout(()=>{tick.wait=false;if(!document.hidden)draw();else tick.was=0},22)}}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready)draw()});
+
+let spot=null;
+function ring(p){if(!spot)return;const was=spot.visible;spot.visible=!!p;if(p)spot.position.set(p.x,.012,p.z);if(p||was)draw()}
+function setup(){const c=$('c');
+ UP=new T.Vector3(0,1,0);R=new T.WebGLRenderer({canvas:c,antialias:true});
+ S=new T.Scene();S.background=new T.Color('#e9e2d2');cam=new T.PerspectiveCamera(60,1,.05,90);cam.rotation.order='YXZ';rig=new T.Group();rig.add(cam);S.add(rig);R.xr.enabled=true;
+ S.add(new T.HemisphereLight('#ffffff','#e2d8cc',2.5));const sun=new T.DirectionalLight('#fff6e6',1);sun.position.set(1,3,2);S.add(sun);
+ spot=new T.Mesh(new T.RingGeometry(.15,.2,40),flat({color:'#fff',transparent:true,opacity:.9,depthWrite:false}));spot.rotation.x=-Math.PI/2;spot.visible=false;S.add(spot);
+ let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+ shadow={blob:tex(128,128,(x,w)=>{const g=x.createRadialGradient(64,64,8,64,64,64);g.addColorStop(0,'#000000a0');g.addColorStop(1,'#0000');x.fillStyle=g;x.fillRect(0,0,w,w)})};kit=stock(rnd);
+ const ray=new T.Raycaster(),hit=e=>{const r=c.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);return ray.intersectObjects(Object.values(made).flatMap(m=>m.hits),false)[0]};
+ let dn=null;
+ c.onpointerdown=e=>{if(!ready||e.button>0)return;dn={at:e.timeStamp,id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch,m:false};try{c.setPointerCapture(e.pointerId)}catch(x){}};
+ c.onpointermove=e=>{if(!ready)return;if(!dn){if(out)return;const h=hit(e);ring(h&&h.object.userData.floor?h.point:null);return}
+  if(e.pointerId!==dn.id)return;const dx=e.clientX-dn.x,dy=e.clientY-dn.y;if(!dn.m&&Math.hypot(dx,dy)<12)return;if(!dn.m){dn.m=true;if(out&&go)return;go=null;dn.yaw=yaw;dn.pitch=pitch}
+  const s=cam.fov*Math.PI/180/c.clientHeight*1.15;yaw=dn.yaw+dx*s;if(out)yaw=Math.max(-.5,Math.min(.5,yaw));pitch=Math.max(-.9,Math.min(.8,dn.pitch+dy*s));draw()};
+ c.onpointercancel=()=>dn=null;
+ c.onpointerup=e=>{if(!dn||e.pointerId!==dn.id)return;const m=dn.m&&(e.timeStamp-dn.at>250||Math.hypot(e.clientX-dn.x,e.clientY-dn.y)>28);dn=null;$('hint').hidden=true;if(m)return;if(out)return goIn();const h=hit(e);if(!h)return;const u=h.object.userData;
+  tap(h,u)};
+ c.onpointerleave=()=>ring(null);
+ // Every tap does something: a painting, a doorway, the floor, or a wall to go and look at.
+ function tap(h,u){ring(u.floor?h.point:null);
+  if(u.k>=0){if(u.k===at&&!go)return zoom(spots[at].a);tour=false;return visit(u.k)}
+  if(u.out)return blink(porch);if(u.door>=0)return through(u.door);
+  if(at>=0)return leave();
+  const here=roomAt(cam.position.z),b=roomAt(h.point.z);if(b!==here)return through(b>here?here+1:here-1);
+  loose();const p=plan[here];
+  if(u.floor)return walkTo(inRoom(p,h.point),yaw,0);
+  if(u.wall){const n=new T.Vector3(Math.sin(u.rot),0,Math.cos(u.rot));return walkTo(inRoom(p,h.point.clone().addScaledVector(n,1.7)),u.rot,0)}
+  walkTo(inRoom(p,cam.position.clone().add(new T.Vector3(-Math.sin(yaw)*1.5,0,-Math.cos(yaw)*1.5))),yaw,0)}
+ c.onwheel=e=>{if(!ready)return;e.preventDefault();if(out)return goIn();loose();const s=-Math.sign(e.deltaY)*.22;step(cam.position.x-Math.sin(yaw)*s,cam.position.z-Math.cos(yaw)*s);draw()};
+ const typed=e=>e.key.length===1?e.key.toLowerCase():e.key;
+ document.addEventListener('keydown',e=>{if(!ready||view!=='walk'||$('d').open||e.ctrlKey||e.metaKey||e.altKey)return;const k=typed(e);if(k==='Escape')return leave();if(/^(Arrow|[wasd]$)/.test(k)){e.preventDefault();$('hint').hidden=true;if(!keys[k])loose();keys[k]=1;draw()}});
+ document.addEventListener('keyup',e=>{delete keys[typed(e)]});window.addEventListener('blur',()=>keys={});
+ for(const b of $('pad').children){const k=b.dataset.k,off=()=>{delete keys[k]};
+  b.onpointerdown=e=>{e.preventDefault();$('hint').hidden=true;loose();keys[k]=1;try{b.setPointerCapture(e.pointerId)}catch(x){}draw()};b.onpointerup=b.onpointercancel=b.onlostpointercapture=off;b.oncontextmenu=e=>e.preventDefault();
+  b.onclick=e=>{if(e.detail)return;loose();keys[k]=1;draw();setTimeout(off,350)}}
+ window.sized=new ResizeObserver(()=>{if(view==='walk')fit()});sized.observe($('walk'));
+ c.addEventListener('webglcontextlost',e=>{e.preventDefault();ready=false;trouble('The 3D rooms stopped on this device.')});
+ c.addEventListener('webglcontextrestored',()=>{for(const k of Object.keys(made))wipe(+k);ready=true;stale=true;opened()})}
+
+/* ---------- a headset: the same rooms at standing height, with the controllers to get around ---------- */
+let vr=null,rig=null;
+const eye=()=>{rig.updateMatrixWorld();return cam.position.clone().applyMatrix4(rig.matrixWorld)};
+// Headsets draw everything twice, 72 times a second: no floor reflection, frames and mats as one shape a room, thinner coats.
+function lighten(i){const m=made[i];if(!m)return;m.mir.visible=!vr&&FLOOR[plan[i].st.floor][2]<1;
+ if(vr&&!m.joined&&m.parts.length){m.g.updateMatrixWorld(true);const join=(k,c,mt)=>{const o=new T.Mesh(fuse(m.parts.filter((_,j)=>j%2===k).map(q=>[q.geometry,q.matrixWorld,c])),mt);m.g.add(o);return o};m.joined=[join(0,FR[plan[i].r.frame],kit.paint2),join(1,'#fff',m.parts[1].material)]}
+ for(const q of m.parts)q.visible=!vr;if(!vr)for(const a of m.art)a.o.visible=true;if(m.joined)for(const q of m.joined)q.visible=!!vr}
+const coats=()=>{for(const o of people)for(const v of o.all)v.thin(vr?Math.max(2,pace):pace)};
+const card=(w,h,k)=>{const c=el('canvas',{width:w*k,height:h*k}),t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;const o=new T.Mesh(new T.PlaneGeometry(w,h),flat({map:t,transparent:true,depthTest:false,toneMapped:false}));o.renderOrder=50;o.visible=false;
+ return{o,draw(f){const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);f(x,c.width,c.height);t.needsUpdate=true}}};
+const fitText=(x,s,w,size,font)=>{do x.font=size+'px '+font;while(x.measureText(s).width>w&&(size-=2)>14);return s};
+const HEAD='"Gilda Display",Georgia,serif',BODY='Figtree,system-ui,sans-serif';
+// The list of rooms, with how to get around written on top.
+const HELP=['Point at the floor and pull the trigger to go there.','Point at a painting for a closer look, or a doorway to go through.','Left stick walks. Right stick turns.','A or X: next painting. B or Y: this list.'];
+function menuTiles(){const t=plan.map(p=>({s:full(p.r),c:p.st.low||p.r.wall,on:p.i===ri,f:()=>vrJump(p.i)}));t.push({s:'Close this list',f:()=>{}},{s:'Leave VR',f:()=>vr.session.end()});return t}
+function menuDraw(){const m=vr.menu,n=m.tiles.length,rows=Math.ceil(n/2);m.card.draw((x,w,h)=>{x.fillStyle='#1d3338f5';x.beginPath();x.roundRect(0,0,w,h,28);x.fill();x.fillStyle='#fff';x.textBaseline='middle';x.font='54px '+HEAD;x.fillText('V. Kreterfield',44,58);x.font='29px '+BODY;HELP.forEach((s,i)=>x.fillText(s,44,122+i*42));
+ const top=300,th=(h-top-24)/rows;m.tiles.forEach((t,i)=>{const b=t.box=[24+i%2*(w-36)/2,top+Math.floor(i/2)*th,(w-36)/2-12,th-12],hot=m.hot===i;x.fillStyle=hot?'#c22f52':'#fff';x.beginPath();x.roundRect(...b,14);x.fill();if(t.c){x.fillStyle=t.c;x.beginPath();x.arc(b[0]+36,b[1]+b[3]/2,14,0,7);x.fill();if(t.on){x.strokeStyle=hot?'#fff':'#16272b';x.lineWidth=4;x.stroke()}}
+  x.fillStyle=hot?'#fff':'#16272b';fitText(x,t.s,b[2]-84,32,BODY);x.fillText(t.s,b[0]+(t.c?66:28),b[1]+b[3]/2)})})}
+function menuOpen(on){const m=vr.menu;if(m.card)(S.remove(m.card.o),m.card.o.geometry.dispose(),m.card.o.material.map.dispose(),m.card.o.material.dispose(),m.card=null);if(!on)return;
+ m.tiles=menuTiles();m.hot=-1;const h=(324+Math.ceil(m.tiles.length/2)*78)/1024;m.card=card(1,h,1024);menuDraw();const e=eye(),y=facing();m.card.o.position.set(e.x-Math.sin(y)*1.15,e.y-.08,e.z-Math.cos(y)*1.15);m.card.o.rotation.y=y;m.card.o.visible=true;S.add(m.card.o)}
+const facing=()=>rig.rotation.y+cam.rotation.y;
+// Puts the viewer's head over a spot, looking a given way (or as now).
+function put3(x,z,y){if(y!==undefined)rig.rotation.y=y-cam.rotation.y;const e=eye();rig.position.x+=x-e.x;rig.position.z+=z-e.z;const k=roomAt(z);if(k!==ri||!made[k])enter(k)}
+function spin(a){const e=eye();rig.rotation.y+=a;const n=eye();rig.position.x+=e.x-n.x;rig.position.z+=e.z-n.z}
+const dip=f=>{if(!vr.dip)vr.dip={t:0,f}};
+const vrJump=i=>dip(()=>{at=lastAt=-1;const d=door(i);put3(d.x,d.z,0)});
+const vrLook=k=>dip(()=>{const s=spots[k],[w,h]=outer(s.a),p=s.c.clone().addScaledVector(s.nn,Math.min(W/2,Math.max(1,Math.max(w,h)*1.6)));at=lastAt=k;put3(p.x,p.z,s.rot);sharpen()});
+const vrNext=()=>{const k=nextSpot();k>=spots.length?vrJump(0):vrLook(k)};
+function vrTap(h){const u=h.object.userData,p=plan[roomAt(eye().z)];if(u.k>=0)return vrLook(u.k);if(u.up)return menuOpen(true);
+ if(u.door>=0)return u.door>ri?vrJump(u.door):dip(()=>{at=lastAt=-1;const q=plan[u.door];put3(0,q.z0-q.L+.6,Math.PI)});
+ const q=u.wall?h.point.clone().add(new T.Vector3(Math.sin(u.rot),0,Math.cos(u.rot)).multiplyScalar(1.5)):h.point,to=inRoom(plan[roomAt(q.z)]||p,q);dip(()=>{at=-1;put3(to.x,to.z)})}
+function aim(c){const o=new T.Vector3().setFromMatrixPosition(c.matrixWorld),d=new T.Vector3(0,0,-1).transformDirection(c.matrixWorld);vr.ray.set(o,d);
+ const m=vr.menu;if(m.card){m.card.o.updateMatrixWorld();const h=vr.ray.intersectObject(m.card.o)[0];if(h){const x=h.uv.x*1024,y=(1-h.uv.y)*m.card.o.geometry.parameters.height*1024;return{h,tile:m.tiles.findIndex(({box:b})=>x>=b[0]&&x<=b[0]+b[2]&&y>=b[1]&&y<=b[1]+b[3])}}}
+ return{h:vr.ray.intersectObjects([ri,ri+1,ri-1].flatMap(i=>made[i]?made[i].hits:[]),false)[0]}}
+function pulled(c){vr.hand=c;const a=aim(c);if(!a.h||vr.dip)return;if(vr.menu.card){const t=a.tile>=0&&vr.menu.tiles[a.tile];if(a.tile===-1)return;menuOpen(false);if(t)return t.f()}vrTap(a.h)}
+// From one room only what shows through the doorways of the others needs drawing.
+function peek(){const e=eye(),here=roomAt(e.z),seen=(k,x,z,m)=>{for(let i=Math.min(k,here);i<Math.max(k,here);i++)for(const b of[plan[i].z0-plan[i].L,plan[i].z0-plan[i].L-JAMB]){const u=(b-e.z)/(z-e.z);if(u>0&&u<1&&Math.abs(e.x+(x-e.x)*u)>DW/2+m)return false}return true};
+ for(const k of Object.keys(made))for(const a of made[k].art){const s=spots[a.k],w=outer(s.a)[0]/2;a.o.visible=+k===here||[-w,0,w].some(d=>seen(+k,s.c.x+s.nn.z*d,s.c.z-s.nn.x*d,.12))}
+ for(const o of people)if(o.i!==here&&!seen(o.i,o.x,o.z,.8))o.g.visible=false}
+function vrTick(t){if(!vr||!R.xr.isPresenting)return;const dt=Math.min(.05,(t-vr.last)/1000||.014);vr.last=t;
+ if(vr.n<3&&++vr.n===3){const y=cam.position.y;if(y<1.25)rig.position.y=EYE-y;const s=vr.from;put3(s.x,s.z,s.y);menuOpen(true)} // sitting down: raised to standing height
+ if(vr.n>=3){let walk=null;
+  for(const c of vr.hands){const g=c.src&&c.src.gamepad;if(!g)continue;const o=g.axes.length>=4?2:0,ax=g.axes[o]||0,ay=g.axes[o+1]||0,b=k=>!!(g.buttons[k]&&g.buttons[k].pressed),was=c.was||{};
+   if(c.src.handedness==='left'){if(Math.hypot(ax,ay)>.18)walk=[ax,ay]}else{const s=Math.abs(ax)>.6?Math.sign(ax):Math.abs(ax)<.3?0:was.s||0;if(s&&s!==was.s)spin(-s*Math.PI/6);was.s=s}
+   const n=b(4),l=b(5);if(n&&!was.n){menuOpen(false);vrNext()}if(l&&!was.l)menuOpen(!vr.menu.card);c.was={...was,n,l}}
+  if(walk){at=-1;const y=facing(),e=eye(),v=dt*1.5,dx=(walk[0]*Math.cos(y)+walk[1]*Math.sin(y))*v,dz=(-walk[0]*Math.sin(y)+walk[1]*Math.cos(y))*v,[x,z]=bound(e.x,e.z,e.x+dx,e.z+dz);rig.position.x+=x-e.x;rig.position.z+=z-e.z}
+  const z=eye().z,p=plan[ri],k=z<p.z0-p.L-JAMB-.15?ri+1:z>p.z0+JAMB+.15?ri-1:ri;if(k!==ri&&plan[k]&&!vr.dip)dip(()=>{const r=roomAt(eye().z);if(r!==ri)enter(r)})}
+ if(vr.dip){const d=vr.dip;d.t+=dt;if(d.f&&d.t>=.16){vr.fade.material.opacity=1;if(d.dark){const f=d.f;d.f=null;f();d.t=.16}d.dark=true}else vr.fade.material.opacity=d.f?d.t/.16:Math.max(0,1-(d.t-.16)/.22);if(!d.f&&d.t>.38)vr.dip=null}
+ vr.fade.visible=!!vr.dip;
+ // the pointer, a ring on the floor where it lands, and a card with the painting's name
+ let name=null;spot.visible=false;for(const c of vr.hands){const on=c===vr.hand&&!!c.src;c.line.visible=c.dot.visible=on;if(!on){c.tag.o.visible=false;continue}
+  const a=aim(c),h=a.h;c.line.scale.z=h?Math.min(h.distance,6):3;c.dot.visible=!!h;if(h){c.dot.position.z=-h.distance;c.dot.scale.setScalar(Math.max(1,h.distance*.9))}const m=vr.menu;if(m.card&&m.hot!==(a.tile??-1)){m.hot=a.tile??-1;menuDraw()}
+  if(h&&a.tile===undefined){const u=h.object.userData;if(u.floor){spot.visible=true;spot.position.set(h.point.x,.012,h.point.z)}if(u.k>=0)name=u.k}
+  if(name!==null&&c.k!==name){const s=spots[name].a;c.k=name;c.tag.draw((x,w,q)=>{x.fillStyle='#fffdf8';x.beginPath();x.roundRect(0,0,w,q,22);x.fill();x.fillStyle='#16272b';x.textAlign='center';x.textBaseline='middle';fitText(x,s.t,w-50,62,HEAD);x.fillText(s.t,w/2,q*.36);const l=[s.c,size(s)].filter(Boolean).join(' · ');fitText(x,l,w-50,36,BODY);x.fillText(l,w/2,q*.74)})}
+  c.tag.o.visible=name!==null}
+ if(t-vr.keen>700){vr.keen=t;sharpen();if(people.length!==vr.crowd){vr.crowd=people.length;coats()}}
+ if(people.length)act(t/1000);peek();R.render(S,cam)}
+async function vrStart(){if(vr||!ready)return;const b=$('vr');b.disabled=true;let s;try{s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','hand-tracking']})}
+ catch(e){b.disabled=false;b.textContent='VR didn’t start. Try again';return}
+ go=null;tour=false;if(out)stand(0);const from=at>=0?{x:cam.position.x,z:cam.position.z,y:yaw}:{x:cam.position.x,z:cam.position.z,y:yaw},ray=new T.Raycaster();
+ const fade=new T.Mesh(new T.PlaneGeometry(4,4),flat({color:'#000',transparent:true,depthTest:false,depthWrite:false,opacity:0}));fade.position.z=-.3;fade.frustumCulled=false;fade.renderOrder=99;fade.visible=false;cam.add(fade);
+ vr={session:s,from,ray,fade,menu:{},n:0,last:0,keen:0,crowd:-1,hands:[0,1].map(i=>{const c=R.xr.getController(i);c.src=null;c.k=null;
+  const ln=new T.CylinderGeometry(.0018,.0018,1,6);ln.rotateX(Math.PI/2);ln.translate(0,0,-.5);c.line=new T.Mesh(ln,flat({color:'#fff',transparent:true,opacity:.75}));c.line.renderOrder=60;c.dot=new T.Mesh(new T.SphereGeometry(.007,12,8),flat({color:'#c22f52',transparent:true}));c.dot.renderOrder=61;const grip=new T.Mesh(new T.CapsuleGeometry(.016,.07,4,12),lit('#2b2c2d'));grip.rotation.x=Math.PI/2;grip.position.z=.03;
+  c.tag=card(.2,.06,3900);c.tag.o.position.set(0,.05,-.05);c.tag.o.rotation.x=-.35;c.add(c.line,c.dot,grip,c.tag.o);c.extra=[c.line,c.dot,grip,c.tag.o];
+  c.on={connected:e=>{c.src=e.data;if(!vr.hand||!vr.hand.src||e.data.handedness==='right')vr.hand=c},disconnected:()=>{c.src=null;if(vr&&vr.hand===c)vr.hand=vr.hands.find(q=>q.src)},select:()=>vr&&vr.n>=3&&pulled(c)};for(const k in c.on)c.addEventListener(k,c.on[k]);rig.add(c);return c})};
+ s.addEventListener('end',()=>setTimeout(vrEnd));
+ try{R.xr.setReferenceSpaceType('local-floor');R.xr.setFoveation(1);await R.xr.setSession(s);for(const i of Object.keys(made))lighten(+i);coats();b.textContent='In VR now';R.setAnimationLoop(vrTick)}
+ catch(e){console.warn('vr',e);b.textContent='VR didn’t start. Try again';s.end().catch(()=>{}).then(()=>setTimeout(vrEnd))}}
+function vrEnd(){if(!vr)return;const v=vr;R.setAnimationLoop(null);menuOpen(false);cam.remove(v.fade);for(const c of v.hands){for(const k in c.on)c.removeEventListener(k,c.on[k]);for(const o of c.extra){c.remove(o);o.geometry.dispose();if(o.material.map)o.material.map.dispose();o.material.dispose()}rig.remove(c)}
+ vr=null;spot.visible=false;rig.position.set(0,0,0);rig.rotation.set(0,0,0);rig.updateMatrixWorld();for(const i of Object.keys(made))lighten(+i);coats();const b=$('vr');b.disabled=false;if(b.textContent==='In VR now')b.textContent='Enter VR';
+ queued=false;keys={};fit();at>=0?visit(at,true):stand(ri)}
+// Only a real headset gets the button; phones that offer the cardboard kind of VR don't.
+(async()=>{const u=navigator.userAgent;try{if(!navigator.xr||/Android.*Mobile/.test(u)&&!/OculusBrowser|Quest|Pico|\bVR\b/.test(u))return;if(await navigator.xr.isSessionSupported('immersive-vr')){$('vr').onclick=vrStart;$('vr').hidden=false}}catch(e){}})();
+
+/* ---------- opening: never leave a blank wait ---------- */
+const script=(src,ok)=>new Promise((yes,no)=>{if(ok())return yes();const s=el('script',{src});s.onload=()=>ok()?yes():no(Error(src));s.onerror=()=>{s.remove();no(Error(src))};document.head.append(s)});
+const limit=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(Error('slow')),ms))]);
+let tries=0,set=false;
+function trouble(t){tries++;$('wt').textContent=t+' You can try again, or look through the paintings another way.';$('wb').hidden=$('wait').hidden=false;$('hint').hidden=$('pad').hidden=true}
+let greeted=false;
+function opened(){fit();if(stale)rebuild();fit();$('wait').hidden=true;$('pad').hidden=at>=0;if(!greeted&&at<0){porch();fit()}greeted=true}
+async function open3d(){const me=++tries;$('wb').hidden=true;$('wait').hidden=false;$('wt').textContent='Opening the gallery…';
+ const slow=setTimeout(()=>{if(me===tries)$('wt').textContent='Still opening. This can take a moment on a slow connection…'},6000);
+ try{
+  await limit(Promise.all([script('thumbs-g.js',()=>window.THUMBS).then(()=>{TH=window.THUMBS;if(view==='all')list();else if(view==='show')slides();else if(view==='pick')picks()}),
+   limit(script('three-159.min.js',()=>window.THREE),10000).catch(()=>script('https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js',()=>window.THREE))]),25000);
+  if(me!==tries)return;T=window.THREE;
+  if(document.fonts)await Promise.race([document.fonts.load('70px "Gilda Display"').catch(()=>{}),new Promise(r=>setTimeout(r,1500))]);
+  if(!set){setup();set=true}
+  ready=true;stale=true;opened();$('hint').hidden=out
+ }catch(e){console.warn('gallery',e);if(me!==tries)return;ready=false;trouble(window.THREE&&window.THUMBS?'The 3D rooms can’t open on this device.':'The gallery didn’t finish loading.')}
+ finally{clearTimeout(slow)}}
+$('again').onclick=open3d;$('plain').onclick=()=>show('all');$('slow').onclick=()=>show('show');
+if(location.hash==='#slideshow')show('show'); // a link straight to the slide show
+note();open3d();
+}
+</script>
+</body></html>
