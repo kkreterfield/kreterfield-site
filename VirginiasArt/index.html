@@ -520,7 +520,7 @@ const SC=.0254,MAT=.03,BAR=.02,GAP=.055,still=matchMedia('(prefers-reduced-motio
 let R=null,S,cam,rig=null,vr=null,spots=[],RM=[],ri=0,vi=0,at=-1,lastAt=-1,yaw=0,pitch=0,roll=0,go=null,keys={},last=0,queued=false,out=false,lean=false,tour=false,kit=null,hung=null,made={};
 const flat=o=>new T.MeshBasicMaterial(o),V3=(x,y,z)=>new T.Vector3(x,y,z);
 const tex=(w,h,draw)=>{const c=el('canvas',{width:w,height:h});draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
-const draw=()=>{if(!queued){queued=true;requestAnimationFrame(tick)}};
+const draw=()=>{if(!queued&&!vr){queued=true;requestAnimationFrame(tick)}};
 const view1=i=>PH.views[i];
 /* walls: x0 and xW are the side walls, z0 and zL the ends. rot turns a painting to face into the room */
 const ROT={z0:0,x0:Math.PI/2,zL:Math.PI,xW:-Math.PI/2};
@@ -542,14 +542,15 @@ function lightOf(i,t){if(!lights[i]){const c=el('canvas',{width:64,height:48}),x
 
 /* ---------- the room the photo is thrown onto ---------- */
 let stage=null,mat=null,front=null;
-function thrown(){return new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{a:{value:null},b:{value:null},A:{value:new T.Matrix4()},B:{value:new T.Matrix4()},k:{value:0},fa:{value:new T.Color('#888')},fb:{value:new T.Color('#888')}},
- vertexShader:'varying vec4 w;void main(){w=modelMatrix*vec4(position,1.);gl_Position=projectionMatrix*viewMatrix*w;}',
- fragmentShader:`varying vec4 w;uniform sampler2D a,b;uniform mat4 A,B;uniform float k;uniform vec3 fa,fb;
- vec3 look(sampler2D t,mat4 M,vec3 f,out float i){vec4 q=M*w;vec2 u=q.xy/q.w*.5+.5,c=clamp(u,.003,.997);float d=q.w<=0.?9.:length(u-c);i=1.-smoothstep(.0,.05,d);vec3 s=texture2D(t,c,min(d*24.,8.)).rgb;return mix(s,f,smoothstep(.0,.3,d));}
- void main(){float i,j;vec3 c=look(a,A,fa,i);if(k>0.){vec3 e=look(b,B,fb,j);float p=(1.-k)*(i+.004),q=k*(j+.004);c=(c*p+e*q)/(p+q);}gl_FragColor=vec4(c,1.);
+function thrown(){return new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{a:{value:null},b:{value:null},A:{value:new T.Matrix4()},B:{value:new T.Matrix4()},k:{value:0},c:{value:null},C:{value:new T.Matrix4()},wide:{value:0}},
+ vertexShader:'attribute vec3 base;varying vec3 plain;varying vec4 w;void main(){plain=base;w=modelMatrix*vec4(position,1.);gl_Position=projectionMatrix*viewMatrix*w;}',
+ fragmentShader:`varying vec4 w;varying vec3 plain;uniform sampler2D a,b,c;uniform mat4 A,B,C;uniform float k,wide;
+ vec3 look(sampler2D t,mat4 M,vec3 f,out float i){vec4 q=M*w;vec2 u=q.xy/q.w*.5+.5,c=clamp(u,.003,.997);float d=q.w<=0.?9.:length(u-c);i=1.-smoothstep(.0,.05,d);vec3 s=texture2D(t,c,min(d*70.,9.)).rgb;return mix(s,f,smoothstep(.0,.3,d));}
+ void main(){float i,j,l;vec3 o=look(a,A,plain,i);if(wide>.5){vec3 e=look(b,B,plain,j),g=look(c,C,plain,l);i+=.01;j=j*(1.01-i)+.0001;l=l*max(0.,1.01-i-j)+.0001;o=(o*i+e*j+g*l)/(i+j+l);}
+  else if(k>0.){vec3 e=look(b,B,plain,j);float p=(1.-k)*(i+.004),q=k*(j+.004);o=(o*p+e*q)/(p+q);}gl_FragColor=vec4(o,1.);
  #include <colorspace_fragment>
  }`})}
-function build(s){if(stage){S.remove(stage);stage.traverse(o=>o.geometry&&o.geometry.dispose())}stage=new T.Group();const q=PH.sets[s],add=(g,x,y,z,rx,ry,o=1)=>{const m=new T.Mesh(g,mat);m.position.set(x,y,z);m.rotation.order='YXZ';m.rotation.set(rx,ry,0);m.renderOrder=-10+o;m.frustumCulled=false;stage.add(m)};
+function build(s){if(stage){S.remove(stage);seen.clear();stage.traverse(o=>o.geometry&&o.geometry.dispose())}stage=new T.Group();const q=PH.sets[s],add=(g,x,y,z,rx,ry,o=1)=>{const m=new T.Mesh(g,mat);m.position.set(x,y,z);m.rotation.order='YXZ';m.rotation.set(rx,ry,0);m.renderOrder=-10+o;m.frustumCulled=false;g.setAttribute('base',new T.BufferAttribute(new Float32Array(g.attributes.position.count*3).fill(.5),3));stage.add(m)};
  const ball=new T.SphereGeometry(45,24,16);ball.scale(-1,1,1);add(ball,0,0,0,0,0,0);
  if(!q)add(new T.PlaneGeometry(80,60),0,0,0,0,0);else{const{W,L,H}=q,far=8;
   add(new T.PlaneGeometry(W+far,L+far),W/2,0,L/2,-Math.PI/2,0);add(new T.PlaneGeometry(W+far,L+far),W/2,H,L/2,Math.PI/2,0);
@@ -557,8 +558,14 @@ function build(s){if(stage){S.remove(stage);stage.traverse(o=>o.geometry&&o.geom
   if(q.n){add(new T.PlaneGeometry(q.n,H),0,H/2,q.n/2,0,Math.PI/2,3);add(new T.PlaneGeometry(-q.m,H),q.m/2,H/2,q.n,0,0,3);add(new T.PlaneGeometry(9,H),q.q,H/2,2,0,Math.PI/2,2)}
   else{add(new T.PlaneGeometry(L,H),0,H/2,L/2,0,Math.PI/2,2);add(new T.PlaneGeometry(L,H),W,H/2,L/2,0,-Math.PI/2,2);add(new T.PlaneGeometry(W,H),W/2,H/2,L,0,Math.PI,2)}}
  S.add(stage)}
+// the parts of the room that no photo shows take the average color of the same wall, floor or ceiling
+const seen=new Map();
+function tone(i){const set=view1(i).set;if(!stage||stage.set!==set)return;const near=mean(i),p=V3();
+ for(const m of stage.children){const g=m.geometry.parameters,key=m.uuid;let q=seen.get(key);if(!q)seen.set(key,q={r:0,g:0,b:0,n:0,had:{}});if(!q.had[i]&&g.width<60){q.had[i]=1;m.updateMatrixWorld();const L=lightOf(i,shots[i].t);
+   for(let a=.5;a<14;a++)for(let b=.5;b<8;b++){p.set((a/14-.5)*g.width,(b/8-.5)*g.height,0).applyMatrix4(m.matrixWorld);const e=PH.sets[set];if(e&&(p.x<-.1||p.x>e.W+.1||p.z<-.1||p.z>e.L+.1))continue;const u=inShot(i,p);if(!u||u[0]<0||u[0]>2048||u[1]<0||u[1]>1536)continue;const c=L(p);q.r+=c[0];q.g+=c[1];q.b+=c[2];q.n++}}
+  const c=q.n>3?new T.Color().setRGB(q.r/q.n,q.g/q.n,q.b/q.n,T.SRGBColorSpace):near,A=m.geometry.attributes.base;for(let k=0;k<A.count;k++)A.setXYZ(k,c.r,c.g,c.b);A.needsUpdate=true}}
 const mean=i=>{const d=lights[i];let r=0,g=0,b=0;for(let k=0;k<d.length;k+=4){r+=d[k];g+=d[k+1];b+=d[k+2]}const n=d.length/4*255;return new T.Color().setRGB(r/n,g/n,b/n,T.SRGBColorSpace)};
-function put(which,i,t){lightOf(i,t);const u=mat.uniforms;u[which].value=t;u[which==='a'?'A':'B'].value=camOf(i).m;u['f'+which].value=mean(i)}
+function put(which,i,t){shots[i].t=t;lightOf(i,t);const u=mat.uniforms;u[which].value=t;u[which==='a'?'A':'B'].value=camOf(i).m;tone(i)}
 // things in the photo that stand in front of a wall with paintings, such as the stair post: drawn again over them
 async function before(i){if(front){S.remove(front);front.geometry.dispose();front.material.dispose();front=null}const b=view1(i).front;if(!b)return;let t;try{t=await shot(i+'f')}catch(e){return}if(vi!==i||out)return;if(front)return;
  const q=camOf(i),d=.5,k=d/q.f,m=new T.Mesh(new T.PlaneGeometry((b[2]-b[0])*k,(b[3]-b[1])*k),flat({map:t,transparent:true,depthTest:false}));m.renderOrder=50;const g=new T.Group();g.position.copy(q.c.position);g.rotation.copy(q.c.rotation);m.position.set(((b[0]+b[2])/2-1024)*k,(768-(b[1]+b[3])/2)*k,-d);g.add(m);g.geometry=m.geometry;g.material=m.material;front=g;S.add(g);draw()}
@@ -600,7 +607,7 @@ function hang(set){takeDown();const g=new T.Group(),art=[],hits=[];hung={set,g,a
   shot(s.v).then(t=>{const c=lightOf(s.v,t)(s.c),l=c[0]*.3+c[1]*.59+c[2]*.11,b=Math.max(.7,Math.min(.99,.62+.48*l));q.t=c.map(x=>Math.min(1,b*(1+(x/l-1)*.22)));q.tint();draw()}).catch(()=>{})});
  S.add(g)}
 let working=false;
-async function sharpen(){if(working||!hung)return;working=true;for(;;){const h=hung;let best=null,far=1.5;for(const a of h.art){if(a.sharp)continue;const d=a.k===at?0:at>=0&&a.k===at+1?.01:a.s.c.distanceTo(cam.position);if(d<far){far=d;best=a}}
+async function sharpen(){if(working||!hung)return;working=true;for(;;){const h=hung,me=eye();let best=null,far=1.5;for(const a of h.art){if(a.sharp)continue;const d=a.k===at?0:at>=0&&a.k===at+1?.01:a.s.c.distanceTo(me);if(d<far){far=d;best=a}}
   if(!best)break;best.sharp=2;try{const t=await load(await picture(best.s.a.c),1100);if(best.gone)t.dispose();else{best.sharp=1;if(best.m.map)best.m.map.dispose();best.m.map=t;best.tint();best.m.needsUpdate=true;draw()}}catch(e){best.sharp=3}if(!hung)break}
  working=false}
 
@@ -664,14 +671,14 @@ $('zoom').onclick=()=>zoom(spots[at].a);
 async function porch(){const me=++busyAt;out=true;let t;try{t=await limit(shot(0),20000)}catch(e){out=false;return stand(0)}if(me!==busyAt)return;tour=lean=false;at=lastAt=-1;go=null;vi=0;setCam();setView(0,t);const h=home(0);cam.position.copy(h.p);yaw=h.y;pitch=h.t;roll=0;if(cam.aspect<1)yaw+=Math.min(limits()[0],.08);mark();label();draw();shot(RM[0].p.views[0]).catch(()=>{})}
 function goIn(){if(!out||go)return;const k=9/view1(0).c[6],p=V3((931-1024)*k,1.6+(768-1000)*k,1.5);fly(p,0,0,0,{len:2,done:()=>blink(()=>stand(0))})}
 function setCam(){const q=camOf(vi);cam.fov=2*180/Math.PI*Math.min(Math.atan(768/q.f),Math.atan(1024/q.f/cam.aspect))*.985;cam.updateProjectionMatrix()}
-function fit(){const r=$('walk').getBoundingClientRect(),b=$('bar').offsetHeight,top=$('rooms').offsetHeight,h=r.height-b-top;if(!r.width||h<=0||!R)return;$('walk').style.setProperty('--bar',b+'px');$('walk').style.setProperty('--top',top+'px');$('c').style.height=h+'px';R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(r.width,h,false);cam.aspect=r.width/h;setCam();if(at>=0&&!go)visit(at,true);else hold();draw()}
+function fit(){const r=$('walk').getBoundingClientRect(),b=$('bar').offsetHeight,top=$('rooms').offsetHeight,h=r.height-b-top;if(!r.width||h<=0||!R||vr)return;$('walk').style.setProperty('--bar',b+'px');$('walk').style.setProperty('--top',top+'px');$('c').style.height=h+'px';R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(r.width,h,false);cam.aspect=r.width/h;setCam();if(at>=0&&!go)visit(at,true);else hold();draw()}
 function rebuild(){stale=false;const c=spots[at]&&spots[at].a.c;takeDown();layout();go=null;at=lastAt=-1;ri=Math.min(ri,RM.length-1);
  $('rooms').replaceChildren(...RM.map((r,i)=>{const b=el('button',{onclick:()=>{$('hint').hidden=true;blink(()=>stand(i))}},el('i'),el('span',{},el('b',{textContent:r.p.place+(r.name?': ':'')}),el('small',{textContent:r.name})));b.style.setProperty('--c',r.p.c);return b}));mark();
  const k=c?spots.findIndex(s=>s.a.c===c):-1;if(k>=0)visit(k,true);else if(greeted&&!out)stand(ri)}
 function step(f,dt){if(out)return f>0&&goIn();if(at>=0)return leave();if(go)return;if(f<0){if(lean)leave();return}
  const d=V3(0,0,-1).applyEuler(new T.Euler(0,yaw,0)),q=camOf(vi).c.position,e=cam.position.clone().addScaledVector(d,dt*1.3);if(e.distanceTo(q)<1.9&&roomy(e)){cam.position.copy(e);if(!lean){lean=true;fade();label()}}}
 const roomy=e=>{const q=PH.sets[view1(vi).set],c=camOf(vi).c.position,a=.7;const f=(v,o,m)=>v>Math.min(a,o)-.01&&v<Math.max(m-a,o)+.01;return f(e.x,c.x,q.W)&&f(e.z,c.z,q.L)};
-function tick(now){queued=false;const dt=Math.min(.05,(now-last)/1000||.016);last=now;let more=false;
+function tick(now){queued=false;if(vr)return;const dt=Math.min(.05,(now-last)/1000||.016);last=now;let more=false;
  if(go){const g=go;g.t=Math.min(1,g.t+dt/g.len);const e=g.t<.5?2*g.t**2:1-((2-2*g.t)**2)/2;cam.position.lerpVectors(g.a,g.b,e);yaw=g.y+g.d*e;pitch=g.p+(g.pt-g.p)*e;roll=g.r0+(g.r-g.r0)*e;
   if(g.mix){const m=Math.max(0,Math.min(1,(e-.15)/.7)),f=g.from||0;mat.uniforms.k.value=f+(1-f)*m*m*(3-2*m)}
   if(g.t===1){go=null;if(g.done)g.done();label()}more=true}
@@ -684,7 +691,7 @@ function tick(now){queued=false;const dt=Math.min(.05,(now-last)/1000||.016);las
  if(view!=='walk')return;R.render(S,cam);if(more)draw();else if(at>=0)sharpen()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready)draw()});
 
-function setup(){const c=$('c');R=new T.WebGLRenderer({canvas:c,antialias:true});S=new T.Scene();S.background=new T.Color('#1d3338');cam=new T.PerspectiveCamera(50,1,.03,120);cam.rotation.order='YXZ';S.add(cam);
+function setup(){const c=$('c');R=new T.WebGLRenderer({canvas:c,antialias:true});S=new T.Scene();S.background=new T.Color('#1d3338');cam=new T.PerspectiveCamera(50,1,.03,120);cam.rotation.order='YXZ';rig=new T.Group();rig.add(cam);S.add(rig);R.xr.enabled=true;
  S.add(new T.HemisphereLight('#ffffff','#b9afa3',2.4));const sun=new T.DirectionalLight('#fff6e6',1.1);sun.position.set(-1,3,1.4);S.add(sun);mat=thrown();stock();
  const ray=new T.Raycaster(),aim=e=>{const r=c.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);const h=hung?ray.intersectObjects(hung.hits.filter(o=>o.parent.visible),false)[0]:null;if(h)return{k:h.object.userData.k};
   if(at<0&&!lean&&!out){const p=inShot(vi,ray.ray.at(20,V3()).clone()),d=p&&(view1(vi).doors||[]).find(b=>p[0]>b[0]&&p[0]<b[2]&&p[1]>b[1]&&p[1]<b[3]);if(d)return{door:d[4]}}return{}};
@@ -712,8 +719,77 @@ function setup(){const c=$('c');R=new T.WebGLRenderer({canvas:c,antialias:true})
  window.sized=new ResizeObserver(()=>{if(view==='walk')fit()});sized.observe($('walk'));
  c.addEventListener('webglcontextlost',e=>{e.preventDefault();ready=false;trouble('The rooms stopped on this device.')});
  c.addEventListener('webglcontextrestored',()=>{hung=null;stage=null;for(const k in shots)delete shots[k];ready=true;stale=true;opened()})}
-// a headset gets the drawn house, which can be walked through in VR
-if(window.PUBLIC&&navigator.xr)navigator.xr.isSessionSupported('immersive-vr').then(y=>{if(y){const b=$('vr');b.hidden=false;b.textContent='Headset version';b.onclick=()=>{location.href='headset.html'}}}).catch(()=>{});
+/* ---------- a headset: the photo rooms in true depth, with the controllers to get around ---------- */
+const eye=()=>{rig.updateMatrixWorld();return cam.position.clone().applyMatrix4(rig.matrixWorld)};
+const card=(w,h,k)=>{const c=el('canvas',{width:w*k,height:h*k}),t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;const o=new T.Mesh(new T.PlaneGeometry(w,h),flat({map:t,transparent:true,depthTest:false,toneMapped:false}));o.renderOrder=60;o.visible=false;
+ return{o,draw(f){const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);f(x,c.width,c.height);t.needsUpdate=true}}};
+const fitText=(x,s,w,size,font)=>{do x.font=size+'px '+font;while(x.measureText(s).width>w&&(size-=2)>14);return s};
+const HEAD='"Gilda Display",Georgia,serif',BODY='Figtree,system-ui,sans-serif';
+const HELP=['Point at a painting and pull the trigger for a closer look.','Point anywhere else and pull the trigger to go that way.','Left stick walks a little. Right stick turns.','A or X: next painting. B or Y: this list.'];
+function menuTiles(){const t=RM.map((r,i)=>({s:full(r),c:r.p.c,on:i===ri&&!out,f:()=>vrStand(i)}));t.push({s:'Close this list',f:()=>{}},{s:'Leave VR',f:()=>vr.session.end()});return t}
+function menuDraw(){const m=vr.menu,n=m.tiles.length,rows=Math.ceil(n/2);m.card.draw((x,w,h)=>{x.fillStyle='#1d3338f5';x.beginPath();x.roundRect(0,0,w,h,28);x.fill();x.fillStyle='#fff';x.textBaseline='middle';x.font='54px '+HEAD;x.fillText('Virginia’s Art Gallery',44,58);x.font='29px '+BODY;HELP.forEach((s,i)=>x.fillText(s,44,122+i*42));
+ const top=300,th=(h-top-24)/rows;m.tiles.forEach((t,i)=>{const b=t.box=[24+i%2*(w-36)/2,top+Math.floor(i/2)*th,(w-36)/2-12,th-12],hot=m.hot===i;x.fillStyle=hot?'#c22f52':'#fff';x.beginPath();x.roundRect(...b,14);x.fill();if(t.c){x.fillStyle=t.c;x.beginPath();x.arc(b[0]+36,b[1]+b[3]/2,14,0,7);x.fill();if(t.on){x.strokeStyle=hot?'#fff':'#16272b';x.lineWidth=4;x.stroke()}}
+  x.fillStyle=hot?'#fff':'#16272b';fitText(x,t.s,b[2]-84,32,BODY);x.fillText(t.s,b[0]+(t.c?66:28),b[1]+b[3]/2)})})}
+function menuOpen(on){const m=vr.menu;if(m.card)(S.remove(m.card.o),m.card.o.geometry.dispose(),m.card.o.material.map.dispose(),m.card.o.material.dispose(),m.card=null);if(!on)return;
+ m.tiles=menuTiles();m.hot=-1;const h=(324+Math.ceil(m.tiles.length/2)*78)/1024;m.card=card(1,h,1024);menuDraw();const e=eye(),y=facing();m.card.o.position.set(e.x-Math.sin(y)*1.15,e.y-.08,e.z-Math.cos(y)*1.15);m.card.o.rotation.y=y;m.card.o.visible=true;S.add(m.card.o)}
+const facing=()=>rig.rotation.y+cam.rotation.y;
+function put3(p,y){if(y!==undefined)rig.rotation.y=y-cam.rotation.y;const e=eye();rig.position.add(p).sub(e)}
+function spin(a){const e=eye();rig.rotation.y+=a;put3(e)}
+const dip=f=>{if(!vr.dip)vr.dip={t:0,f}};
+// the room's other photos fill in where this one stops, so there is a room behind you too
+async function around(v){const l=(out?[]:RM[ri].p.views).filter(x=>x!==v&&view1(x).set===view1(v).set),u=mat.uniforms;u.wide.value=0;const t=await Promise.all(l.slice(0,2).map(x=>shot(x).catch(()=>null)));if(!vr||vi!==v)return;u.wide.value=1;
+ for(const[n,N,i]of[['b','B',0],['c','C',1]]){if(t[i]){u[n].value=t[i];u[N].value=camOf(l[i]).m}else{u[n].value=u.a.value;u[N].value=camOf(v).m}}}
+async function vrView(v){const t=await limit(shot(v),20000);return()=>{vi=v;setView(v,t);if(front)front.visible=false;around(v)}}
+// photos are taken from the corners of a room; with a headset on, stand further in, where turning around doesn't put a wall in your face
+function inside(v){const q=camOf(v),e=PH.sets[view1(v).set],p=q.c.position.clone();if(!e)return p;const f=V3(-Math.sin(q.w),0,-Math.cos(q.w)),gap=()=>Math.min(p.x,e.W-p.x,p.z,e.L-p.z);let n=0;while(n<1.7&&gap()<1){p.addScaledVector(f,.1);n+=.1}return p}
+async function vrStand(i,v,y){const me=++vr.ask;v=v===undefined?RM[i].p.views[0]:v;let f;try{f=await vrView(v)}catch(e){return}if(!vr||me!==vr.ask)return;dip(()=>{out=false;ri=i;at=-1;f();const q=camOf(v);put3(inside(v),y===undefined?q.w:y)})}
+async function vrPorch(){const me=++vr.ask;let f;try{f=await vrView(0)}catch(e){return}if(!vr||me!==vr.ask)return;dip(()=>{out=true;at=lastAt=-1;f();put3(camOf(0).c.position,0)})}
+async function vrLook(k){const s=spots[k],me=++vr.ask;let f;try{f=await vrView(s.v)}catch(e){return}if(!vr||me!==vr.ask)return;
+ dip(()=>{out=false;ri=s.room;at=lastAt=k;f();const[w,h]=outer(s.a),p=s.c.clone().addScaledVector(s.nn,Math.max(.75,Math.max(w,h)*s.k*1.7));p.y=Math.max(1.05,Math.min(1.65,s.c.y));put3(p,s.rot);sharpen()})}
+const vrNext=()=>{const k=out?0:nextSpot();k>=spots.length?vrStand(0):vrLook(k)};
+const doorAt=d=>{if(at>=0)return null;const p=inShot(vi,eye().addScaledVector(d,20));const b=p&&(view1(vi).doors||[]).find(b=>p[0]>b[0]&&p[0]<b[2]&&p[1]>b[1]&&p[1]<b[3]);return b&&b[4]};
+function vrTap(a){if(a.h)return vrLook(a.h.object.userData.k);if(out)return vrStand(0);const d=vr.ray.ray.direction,g=doorAt(d);if(g==='out')return vrPorch();if(g)return vrStand((ri+(g==='next'?1:-1)+RM.length)%RM.length);
+ // the photo taken most nearly in that direction; if that's this one, a step that way
+ const y=Math.atan2(-d.x,-d.z),l=[...RM[ri].p.views].sort((a,b)=>Math.abs(turnBy(camOf(a).w,y))-Math.abs(turnBy(camOf(b).w,y)));if(at>=0)return vrStand(ri,vi,y);if(l[0]!==vi)return vrStand(ri,l[0]);
+ const f=V3(d.x,0,d.z).normalize(),e=eye();let n=0;while(n<1.2&&near(e.clone().addScaledVector(f,n+.1)))n+=.1;n>.25?dip(()=>put3(e.addScaledVector(f,n))):vrStand(ri,vi)}
+const near=e=>Math.hypot(e.x-camOf(vi).x,e.z-camOf(vi).z)<2.6&&roomy(e);
+function vrAim(c){const o=V3().setFromMatrixPosition(c.matrixWorld),d=V3(0,0,-1).transformDirection(c.matrixWorld);vr.ray.set(o,d);
+ const m=vr.menu;if(m.card){m.card.o.updateMatrixWorld();const h=vr.ray.intersectObject(m.card.o)[0];if(h){const x=h.uv.x*1024,y=(1-h.uv.y)*m.card.o.geometry.parameters.height*1024;return{h,tile:m.tiles.findIndex(({box:b})=>x>=b[0]&&x<=b[0]+b[2]&&y>=b[1]&&y<=b[1]+b[3])}}}
+ return{h:hung?vr.ray.intersectObjects(hung.hits.filter(q=>q.parent.visible),false)[0]:null}}
+function pulled(c){vr.hand=c;if(vr.dip)return;const a=vrAim(c);if(vr.menu.card){const t=a.tile>=0&&vr.menu.tiles[a.tile];if(a.tile===-1)return;menuOpen(false);if(t)return t.f();if(!a.h)return}vrTap(a)}
+function facingIn(e){if(hung)for(const a of hung.art)a.o.visible=(e.x-a.s.c.x)*a.s.nn.x+(e.z-a.s.c.z)*a.s.nn.z>.02}
+function vrTick(t){if(!vr||!R.xr.isPresenting)return;const dt=Math.min(.05,(t-vr.last)/1000||.014);vr.last=t;
+ if(vr.n<3&&++vr.n===3){put3(vr.from.p,vr.from.y);menuOpen(true)}
+ if(vr.n>=3){let walk=null;
+  for(const c of vr.hands){const g=c.src&&c.src.gamepad;if(!g)continue;const o=g.axes.length>=4?2:0,ax=g.axes[o]||0,ay=g.axes[o+1]||0,b=k=>!!(g.buttons[k]&&g.buttons[k].pressed),was=c.was||{};
+   if(c.src.handedness==='left'){if(Math.hypot(ax,ay)>.18)walk=[ax,ay]}else{const s=Math.abs(ax)>.6?Math.sign(ax):Math.abs(ax)<.3?0:was.s||0;if(s&&s!==was.s)spin(-s*Math.PI/6);was.s=s}
+   const n=b(4),l=b(5);if(n&&!was.n){menuOpen(false);vrNext()}if(l&&!was.l)menuOpen(!vr.menu.card);c.was={...was,n,l}}
+  if(walk&&!out&&!vr.dip){const y=facing(),e=eye(),v=dt*1.2,p=V3(e.x+(walk[0]*Math.cos(y)+walk[1]*Math.sin(y))*v,e.y,e.z+(-walk[0]*Math.sin(y)+walk[1]*Math.cos(y))*v),q=camOf(vi),far=u=>Math.hypot(u.x-q.x,u.z-q.z);if(near(p)||far(p)<far(e)){at=-1;put3(p)}}}
+ if(vr.dip){const d=vr.dip;d.t+=dt;if(d.f&&d.t>=.16){vr.fade.material.opacity=1;if(d.dark){const f=d.f;d.f=null;f();d.t=.16}d.dark=true}else vr.fade.material.opacity=d.f?d.t/.16:Math.max(0,1-(d.t-.16)/.22);if(!d.f&&d.t>.38)vr.dip=null}
+ vr.fade.visible=!!vr.dip;facingIn(eye());
+ let name=null;for(const c of vr.hands){const on=c===vr.hand&&!!c.src;c.line.visible=c.dot.visible=on;if(!on){c.tag.o.visible=false;continue}
+  const a=vrAim(c),h=a.h;c.line.scale.z=h?Math.min(h.distance,6):3;c.dot.visible=!!h;if(h){c.dot.position.z=-h.distance;c.dot.scale.setScalar(Math.max(1,h.distance*.9))}const m=vr.menu;if(m.card&&m.hot!==(a.tile??-1)){m.hot=a.tile??-1;menuDraw()}
+  if(h&&a.tile===undefined&&h.object.userData.k>=0)name=h.object.userData.k;
+  if(name!==null&&c.k!==name){const s=spots[name].a;c.k=name;c.tag.draw((x,w,q)=>{x.fillStyle='#fffdf8';x.beginPath();x.roundRect(0,0,w,q,22);x.fill();x.fillStyle='#16272b';x.textAlign='center';x.textBaseline='middle';fitText(x,s.t,w-50,62,HEAD);x.fillText(s.t,w/2,q*.36);const l=[s.c,size(s)].filter(Boolean).join(' · ');fitText(x,l,w-50,36,BODY);x.fillText(l,w/2,q*.74)})}
+  c.tag.o.visible=name!==null}
+ if(t-vr.keen>700){vr.keen=t;sharpen()}R.render(S,cam)}
+async function vrStart(){if(vr||!ready)return;const b=$('vr');b.disabled=true;let s;try{s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','hand-tracking']})}
+ catch(e){b.disabled=false;b.textContent='VR didn’t start. Try again';return}
+ busyAt++;go=null;tour=lean=false;if(front)front.visible=false;const q=camOf(vi),from=at>=0?{p:cam.position.clone(),y:yaw}:{p:inside(vi),y:out?0:q.w},ray=new T.Raycaster();
+ const dark=new T.Mesh(new T.PlaneGeometry(4,4),flat({color:'#000',transparent:true,depthTest:false,depthWrite:false,opacity:0}));dark.position.z=-.3;dark.frustumCulled=false;dark.renderOrder=99;dark.visible=false;cam.add(dark);
+ vr={session:s,from,ray,fade:dark,menu:{},n:0,last:0,keen:0,ask:0,hands:[0,1].map(()=>null)};
+ vr.hands=[0,1].map(i=>{const c=R.xr.getController(i);c.src=null;c.k=null;
+  const ln=new T.CylinderGeometry(.0018,.0018,1,6);ln.rotateX(Math.PI/2);ln.translate(0,0,-.5);c.line=new T.Mesh(ln,flat({color:'#fff',transparent:true,opacity:.75}));c.line.renderOrder=70;c.dot=new T.Mesh(new T.SphereGeometry(.007,12,8),flat({color:'#c22f52',transparent:true}));c.dot.renderOrder=71;const grip=new T.Mesh(new T.CapsuleGeometry(.016,.07,4,12),new T.MeshLambertMaterial({color:'#2b2c2d'}));grip.rotation.x=Math.PI/2;grip.position.z=.03;
+  c.tag=card(.2,.06,3900);c.tag.o.position.set(0,.05,-.05);c.tag.o.rotation.x=-.35;c.add(c.line,c.dot,grip,c.tag.o);c.extra=[c.line,c.dot,grip,c.tag.o];
+  c.on={connected:e=>{c.src=e.data;if(!vr.hand||!vr.hand.src||e.data.handedness==='right')vr.hand=c},disconnected:()=>{c.src=null;if(vr&&vr.hand===c)vr.hand=vr.hands.find(q=>q.src)},select:()=>vr&&vr.n>=3&&pulled(c)};for(const k in c.on)c.addEventListener(k,c.on[k]);rig.add(c);return c});
+ s.addEventListener('end',()=>setTimeout(vrEnd));
+ try{R.xr.setReferenceSpaceType('local-floor');R.xr.setFoveation(1);await R.xr.setSession(s);b.textContent='In VR now';around(vi);R.setAnimationLoop(vrTick)}
+ catch(e){console.warn('vr',e);b.textContent='VR didn’t start. Try again';s.end().catch(()=>{}).then(()=>setTimeout(vrEnd))}}
+function vrEnd(){if(!vr)return;const v=vr;R.setAnimationLoop(null);menuOpen(false);cam.remove(v.fade);for(const c of v.hands){for(const k in c.on)c.removeEventListener(k,c.on[k]);for(const o of c.extra){c.remove(o);o.geometry.dispose();if(o.material.map)o.material.map.dispose();o.material.dispose()}rig.remove(c)}
+ vr=null;mat.uniforms.wide.value=0;rig.position.set(0,0,0);rig.rotation.set(0,0,0);rig.updateMatrixWorld();const b=$('vr');b.disabled=false;if(b.textContent==='In VR now')b.textContent='Enter VR';
+ queued=false;keys={};fit();out?porch():at>=0?visit(at,true):stand(ri,vi,true)}
+// Only a real headset gets the button; phones that offer the cardboard kind of VR don't.
+(async()=>{const u=navigator.userAgent;try{if(!navigator.xr||/Android.*Mobile/.test(u)&&!/OculusBrowser|Quest|Pico|\bVR\b/.test(u))return;if(await navigator.xr.isSessionSupported('immersive-vr')){$('vr').onclick=vrStart;$('vr').hidden=false}}catch(e){}})();
 
 /* ---------- opening: never leave a blank wait ---------- */
 const script=(src,ok)=>new Promise((yes,no)=>{if(ok())return yes();const s=el('script',{src});s.onload=()=>ok()?yes():no(Error(src));s.onerror=()=>{s.remove();no(Error(src))};document.head.append(s)});
