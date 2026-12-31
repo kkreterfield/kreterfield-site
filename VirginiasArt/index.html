@@ -99,8 +99,8 @@ input[type=color]{width:100%;height:48px;padding:4px;border:1px solid #8a9c9f;bo
 .cards span{display:flex;gap:4px}.cards span button{padding:8px 0;flex:1 1 44px;white-space:nowrap}.cards span button.w{flex:3 1 70px;padding:8px}
 #state{font-size:15px;color:var(--soft);position:sticky;top:0;background:var(--paper);padding:8px 0;z-index:2}
 .pic img{background:none}
-#rooms small{display:block;font-size:13px;font-weight:400;opacity:.8;margin-top:2px}#rooms i{box-shadow:inset 0 0 0 1px #0004}
-@media(max-width:620px){#rooms small{display:none}}
+#rooms b{font-weight:600}#rooms i{box-shadow:inset 0 0 0 1px #0004}
+@media(max-width:620px){#rooms{gap:5px}#rooms button{font-size:13px;padding:3px 8px;gap:8px;min-height:40px;line-height:1.2}#rooms i{width:12px;height:12px}#rooms button:last-child:nth-child(odd){grid-column:1/3}}
 @media(max-width:620px){#rooms{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 12px 8px}#rooms button{font-size:14px;padding:4px 10px}header h1{display:none}#pad button{width:48px;height:48px}#bar>div{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center;text-align:left}#bar h2,#bar p{grid-column:1}#bar h2{font-size:21px}#zoom{grid-column:2;grid-row:1/3;margin:0;padding:8px 12px}#bar>button{padding:8px 6px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}#foot h2{font-size:20px}}
 #wait{background:var(--wall);z-index:3}#wt{max-width:34ch;margin:0 auto 14px}#wb button{color:var(--ink);margin:4px}#wb .main{color:#fff}
 #show{display:flex;flex-direction:column;background:var(--deep);overflow:hidden}
@@ -161,11 +161,10 @@ window.ROOMS=[
 {"id": "animals", "name": "Animals", "wall": "#ecd8ae", "frame": "oak", "rows": 2, "hang": ["A1", "A2", "A3", "A26", "A22", "A23", "A24", "A25", "A4", "A5", "A15", "A28", "A29", "A30", "A27", "A12", "A14", "A16", "A13", "A10", "A9", "A11", "A6", "A7", "A8", "A17", "A18", "A19", "A20", "A21", "C5", "C6", "F18", "G4"]},
 {"id": "food", "name": "Food and sweets", "wall": "#efe5bb", "frame": "oak", "rows": 2, "hang": ["C1", "C2", "C3", "C4", "C13", "C12", "C15", "C16", "C18", "C20", "C11", "C32", "C33", "C34", "C14", "C30", "C35", "C22", "C19", "C25", "C26", "C29", "C9", "C28", "C24", "C17", "C10", "C23", "C27", "C31", "C21", "C51", "G6", "G12"]},
 {"id": "country", "name": "Country and lighthouses", "wall": "#e3cfb2", "frame": "oak", "rows": 2, "hang": ["B4", "B5", "B8", "B7", "B6", "B9", "A34", "A35", "A31", "A32", "A33", "B10", "B11", "B12", "B13", "B14", "B15", "B16", "B17", "B18", "B19", "D8", "D21", "G1", "D20", "D22", "G8", "G13", "F14", "E20"]},
-{"id": "flowers", "name": "Flowers, jars and trucks", "wall": "#cbc6c8", "frame": "white", "rows": 2, "hang": ["A43", "A45", "A46", "A47", "A44", "B2", "B1", "B3", "A39", "A42", "A40", "A41", "A36", "A37", "A38", "C53", "C54", "C7", "C8", "C52", "D1", "D2", "E3", "E5", "E9", "E11", "E12", "E13", "E10", "D18", "D17", "G7", "G9", "F5"]},
+{"id": "flowers", "name": "Flowers, jars and pots", "wall": "#cbc6c8", "frame": "white", "rows": 2, "hang": ["A43", "A45", "A46", "A47", "A44", "B2", "B1", "B3", "A39", "A42", "A40", "A41", "A36", "A37", "A38", "C53", "C54", "C7", "C8", "C52", "D1", "D2", "E3", "E5", "E9", "E11", "E12", "E13", "E10", "D18", "D17", "G7", "G9", "F5", "D3", "D5", "D4", "D7", "E2", "E21", "E15", "E22", "D11", "D14", "F8", "F9", "F3", "F13", "F10", "F11", "F15", "G20", "G3", "G14", "E8"]},
 {"id": "faces", "name": "Faces and characters", "wall": "#ebe4cf", "frame": "black", "rows": 2, "hang": ["B20", "B21", "B22", "B23", "B24", "B25", "B26", "B28", "B27", "B48", "B29", "B34", "B30", "B37", "B33", "B47", "B31", "B39", "B40", "B41", "B32", "B38", "B35", "B46", "B36", "B45", "B42", "B44", "B43", "G21", "D6", "F4", "D12", "E1", "G2", "F12", "G5", "G16", "F17", "G15"]},
 {"id": "woods", "name": "Woods and water", "wall": "#a5622f", "frame": "white", "rows": 2, "hang": ["F1", "F6", "E6", "D16", "G10", "G22", "E14", "G11", "F16", "G18"]},
-{"id": "streets", "name": "Streets and cities", "wall": "#d5d8d8", "frame": "black", "rows": 2, "hang": ["C36", "C41", "C42", "C44", "C38", "C43", "C39", "C45", "C40", "C37", "C46", "C48", "C47", "C49", "C50", "G17", "D9", "D10", "D13", "E16", "D15", "D19", "E7", "E18", "E4", "E17", "E19", "F7", "G19", "F2"]},
-{"id": "cups", "name": "Cups, pots and pans", "wall": "#dfc592", "frame": "white", "rows": 2, "hang": ["D3", "D5", "D4", "D7", "E2", "E21", "E15", "E22", "D11", "D14", "F8", "F9", "F3", "F13", "F10", "F11", "F15", "G20", "G3", "G14", "E8"]}];
+{"id": "streets", "name": "Streets and cities", "wall": "#d5d8d8", "frame": "black", "rows": 2, "hang": ["C36", "C41", "C42", "C44", "C38", "C43", "C39", "C45", "C40", "C37", "C46", "C48", "C47", "C49", "C50", "G17", "D9", "D10", "D13", "E16", "D15", "D19", "E7", "E18", "E4", "E17", "E19", "F7", "G19", "F2"]}];
 window.PIECES=[
 {"c": "A1", "t": "Blue Zebra", "s": "Animals", "g": "zebra, stripes, blue, purple, yellow, pastel, profile, facing left, africa, safari", "d": "A zebra's head and neck facing left, striped in soft blue, purple and yellow.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
 {"c": "A2", "t": "Galaxy Zebra", "s": "Animals", "g": "zebra, stripes, galaxy, stars, space, night sky, blue, purple, magenta, pink, bright, facing right, africa, safari", "d": "A zebra facing right with blue, purple and magenta stripes speckled like a starry sky.", "y": "", "z": "12 × 8⅞ in", "w": 8.875, "h": 12},
@@ -540,21 +539,20 @@ $('wal').onclick=()=>{const c=cur.c;$('d').close();show('walk');const i=spots.fi
 /* ---------- Mom's house: which of its rooms each group of paintings hangs in, and what those rooms look like ----------
    build.py puts this file inside gallery.js. Our own drawing of the look: keep listing photos, the address and the house number out of it.
    Rooms Ken adds later get PLAIN: the living room's walls and floor without its stairs. */
-const IN={animals:'living',food:'kitchen',country:'family',flowers:'bedroom',faces:'upstairs',woods:'cedar',streets:'basement',cups:'laundry'};
+const IN={animals:'living',food:'kitchen',country:'family',flowers:'bedroom',faces:'upstairs',woods:'cedar',streets:'basement'};
 const OAK='#c98f4b',CAB='#a4672a',BROWN='#7c3f1c',CREAM='#f6f2e7',GRAY='#8b9395',BRASS='#b8903f',RED='#a84c3b';
 // H height, n/s: wall kept free of paintings at the north and south ends [west, east], floor, trim colors, how the walls are painted
 const PLAIN={place:'',H:2.85,n:[.2,.2],s:[.2,.2],floor:'honey',base:CREAM,frame:CREAM,rug:'#7a3b3b',bench:1,plants:[['tree',-2.5,.5,.4],['snake',2.55,.45,1]],light:'dome'};
 const STYLE={
- living:{...PLAIN,place:'Living room',n:[.4,2.75],s:[1.9,.3],rug:'#8a3f38',plants:[['snake',-2.6,-.45,1]],light:'none'},
+ living:{...PLAIN,place:'Living room',n:[.4,1.2],s:[1.9,.3],rug:'#8a3f38',plants:[['snake',-2.6,-.45,1]],light:'none'},
  kitchen:{...PLAIN,place:'Kitchen',n:[2.2,1.75],floor:'tile',rug:0,bench:0,plants:[],light:'darkfan',frame:CREAM},
  family:{...PLAIN,place:'Family room',n:[1.75,1.85],floor:'pale',base:OAK,frame:OAK,wood:1,rail:OAK,low:RED,rug:'#35565c',plants:[['tree',2.5,.5,2.2]],light:'darkfan',sky:1,paint:'half'},
  bedroom:{...PLAIN,place:'Bedroom',n:[1.7,.3],rug:'#6b5475',plants:[['stand',-2.6,-.45,.3]],light:'whitefan'},
  upstairs:{...PLAIN,place:'Upstairs room',H:3.1,side:2.52,flat:1.25,n:[.3,2],floor:'carpet',frame:BROWN,wood:1,rug:0,plants:[['tree',2.45,.55,1.2]],light:'whitefan',paint:'grooves'},
  cedar:{...PLAIN,place:'Cedar room',H:2.9,side:2.45,flat:.75,n:[.75,1.1],floor:'carpet',base:BROWN,frame:BROWN,wood:1,rug:0,bench:0,plants:[],light:'dome',paint:'cedar',roof:'cedar'},
- basement:{...PLAIN,place:'Basement',n:[1.5,2.1],floor:'gray',base:GRAY,frame:GRAY,rail:GRAY,low:'#eceeed',rug:'#3f5f57',plants:[['snake',-2.6,-.45,1]],light:'tube',paint:'brick'},
- laundry:{...PLAIN,place:'Laundry room',n:[.9,.9],floor:'lino',base:CAB,frame:CAB,wood:1,rug:0,bench:0,plants:[['stand',-2.6,-.45,.3]],light:'dome',paint:'toile'}};
+ basement:{...PLAIN,place:'Basement',n:[1.5,2.1],floor:'gray',base:GRAY,frame:GRAY,rail:GRAY,low:'#eceeed',rug:'#3f5f57',plants:[['snake',-2.6,-.45,1]],light:'tube',paint:'brick'}};
 const styleOf=r=>STYLE[IN[r.id]]||PLAIN;
-const called=r=>styleOf(r).place||r.name,full=r=>styleOf(r).place?styleOf(r).place+' · '+r.name:r.name;
+const called=r=>styleOf(r).place||r.name,full=r=>styleOf(r).place?styleOf(r).place+': '+r.name:r.name;
 
 /* ---------- wall coverings, drawn into the wall's own picture before the light ---------- */
 const COVER={
@@ -563,10 +561,7 @@ const COVER={
  brick(x,cw,ch,k){COVER.grooves(x,cw,ch-.57*k,k);const y0=ch-.57*k;x.fillStyle='#e9ebea';x.fillRect(0,y0,cw,.57*k);const bh=.068*k,bw=.21*k;for(let r=0;y0+r*bh<ch;r++)for(let u=-(r%2)*bw/2;u<cw;u+=bw){const y=y0+r*bh,v=(Math.sin(u*12.9+r*78.2)*43758.5)%1;x.fillStyle=`rgba(90,100,105,${.03+Math.abs(v)*.09})`;x.fillRect(u,y,bw-1.5,bh-1.5);x.fillStyle='rgba(80,90,95,.34)';x.fillRect(u,y+bh-1.6,bw,1.6);x.fillRect(u+bw-1.6,y,1.6,bh);x.fillStyle='rgba(255,255,255,.7)';x.fillRect(u,y,bw-2,1)}},
  cedar(x,cw,ch,k){let s=5;const r=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<cw*.9;i++){const u=r()*cw,a=.04+r()*.12,b=r()*7;x.strokeStyle=r()<.72?`rgba(74,30,8,${a})`:`rgba(255,196,120,${a})`;x.lineWidth=.6+r()*2.2;x.beginPath();x.moveTo(u,0);x.bezierCurveTo(u+b,ch*.3,u-b,ch*.7,u+b*.5,ch);x.stroke()}
   for(let i=0;i<cw/(k*.5);i++){const u=r()*cw,v=r()*ch;for(let q=4;q>0;q--){x.fillStyle=`rgba(60,24,8,${.1+.05*(4-q)})`;x.beginPath();x.ellipse(u,v,q*1.3,q*2,0,0,7);x.fill()}}
-  for(let u=k*.02;u<cw;u+=k*.61){x.fillStyle='rgba(50,18,4,.6)';x.fillRect(u,0,2,ch);x.fillStyle='rgba(255,200,130,.25)';x.fillRect(u+2,0,1.5,ch)}},
- toile(x,cw,ch,k){let s=11;const r=()=>(s=s*16807%2147483647)/2147483647,ink=a=>`rgba(120,78,34,${a})`;for(let v=.12,q=0;v<ch/k;v+=.3,q++)for(let u=.1+(q%2)*.24;u<cw/k;u+=.48){const X=(u+r()*.05)*k,Y=(v+r()*.04)*k,z=k*.075;x.fillStyle=ink(.3);x.fillRect(X-1,Y-z*.2,2.2,z*1.3);for(let i=0;i<9;i++){x.fillStyle=ink(.14+r()*.16);x.beginPath();x.ellipse(X+(r()-.5)*z*1.5,Y-z*(.2+r()*.9),z*(.2+r()*.22),z*(.12+r()*.12),0,0,7);x.fill()}
-   x.fillStyle=ink(.2);x.beginPath();x.ellipse(X,Y+z*1.12,z*1.3,z*.12,0,0,7);x.fill();if((q+Math.round(u*9))%3===0){x.fillRect(X+z*.7,Y+z*.45,z*.8,z*.6);x.beginPath();x.moveTo(X+z*.55,Y+z*.47);x.lineTo(X+z*1.1,Y);x.lineTo(X+z*1.65,Y+z*.47);x.fill()}}
-  for(let u=0;u<cw;u+=k*.41){x.fillStyle='rgba(90,54,18,.45)';x.fillRect(u,0,1.6,ch)}}};
+  for(let u=k*.02;u<cw;u+=k*.61){x.fillStyle='rgba(50,18,4,.6)';x.fillRect(u,0,2,ch);x.fillStyle='rgba(255,200,130,.25)';x.fillRect(u+2,0,1.5,ch)}}};
 function homeWall(w,p,st){const k=Math.min(150,4096/w.len),H=st.H,color=p.r.wall;return tex(Math.round(w.len*k),Math.round(H*k),(x,cw,ch)=>{
  x.fillStyle=color;x.fillRect(0,0,cw,ch);if(st.paint)COVER[st.paint](x,cw,ch,k);
  // kitchen: small stone tiles behind the counters
@@ -651,15 +646,17 @@ function chandelier(L,x,z,H){const u=UNIT(),t=(g,m,c)=>L.trims.push([g,m,c]);t(u
  for(let i=0;i<6;i++){const M=new T.Matrix4().makeRotationY(i*Math.PI/3).setPosition(x,y,z);L.pics.push([cellPlane(1),M.clone().multiply(at3(0,-.07,.2,-.75,0,0,.21,.2,1)),'#fff3cf']);t(u.box,M.clone().multiply(at3(0,-.142,.268,0,0,0,.27,.012,.012)),BRASS);L.bright.push([u.ball,M.clone().multiply(at3(0,-.08,.09,0,0,0,.022,.04,.022)),'#fffbe6'])}}
 
 const FIT={
- living({N,E,Wst,solid,p,sun}){ // louvered closet on the left, the stairs up on the right
+ living({N,E,Wst,solid,p,sun,L,H}){ // louvered closet on the left, the stairs up on the right
   N.casing(CREAM,.8,2.1,-2.15,1.05);for(const e of[-1,1]){const X=-2.15+e*.2;N.box('#f3efe4',.385,2.08,.02,X,1.05);for(const[y,h]of[[.55,.86],[1.53,.94]])for(let i=0;i<Math.round(h/.045);i++)N.box(i%2?'#ffffff':'#d8d2c2',.29,.026,.012,X,y-h/2+.02+i*.045,.02);N.ball(BRASS,.02,X-e*.13,1.02,.045)}
-  const n=6,rise=.2,run=.28,x0=-p.L/2,X=i=>x0+.62+(n-i)*run,D=.95; // step i starts at X(i) and climbs toward the north wall
-  for(let i=1;i<=n;i++){const last=i===n,a=last?x0:X(i),b=X(i-1),w=b-a,y=i*rise;E.box('#fbf9f2',w,y-.03,D-.03,(a+b)/2,(y-.03)/2);E.wood(OAK,w+.03,.035,D+.03,(a+b)/2+.015,y-.017);
-   for(const q of last?[.12,.32,.52]:[.07,.21])E.box('#fdfcf7',.03,.84,.03,b-q,y+.42-(last?0:0),D-.06)}
-  const newel=[[0,0],[.055,0],[.055,.3],[.035,.33],[.05,.4],[.058,.5],[.034,.66],[.03,.8],[.046,.86],[.05,.98],[.034,1],[.05,1.05],[.055,1.09],[.04,1.14],[0,1.16]];E.turned(OAK,newel,X(0)+.02,0,D-.045);
-  const ax=X(0),ay=1,bx=X(n-1),by=n*rise+.86,l=Math.hypot(bx-ax,by-ay);E.wood(OAK,l+.03,.06,.06,(ax+bx)/2,(ay+by)/2,D-.075,Math.atan2(by-ay,bx-ax));E.wood(OAK,bx-x0,.06,.06,(bx+x0)/2,by,D-.075);
-  N.wood(BROWN,.74,1.6,.03,W/2-.47,n*rise+.8);N.box(CREAM,.08,1.6,.04,W/2-.88,n*rise+.8);N.knob(W/2-.77,n*rise+.75,.03);
-  solid(E,x0,X(0)+.1,1);
+  // the stairs run along the back wall: they start beside the kitchen door and climb from left to right
+  const n=7,rise=.2,run=.235,x0=1,X=i=>x0+i*run,D=.95,R0=W/2;
+  for(let i=1;i<=n;i++){const last=i===n,a=X(i-1),c=last?R0:X(i),w=c-a,y=i*rise;N.box('#fbf9f2',w,y-.03,D-.03,(a+c)/2,(y-.03)/2);N.wood(OAK,w+.03,.035,D+.03,(a+c)/2-.015,y-.017);
+   for(const q of last?[.05,.17,.29,.41,.53]:[.06,.175])N.box('#fdfcf7',.03,.84,.03,a+q,y+.42,D-.06)}
+  const under=new T.ExtrudeGeometry(new T.Shape([[x0+.2,0],[R0,0],[R0,n*rise-.26],[X(n-1)+.06,n*rise-.26]].map(q=>new T.Vector2(...q))),{depth:.012,bevelEnabled:false});L.trims.push([under,N.B.clone().multiply(at3(0,0,D-.03)),p.r.wall]);N.box(CREAM,R0-x0-.32,.12,.016,(R0+x0+.32)/2,.06,D-.018);
+  N.turned(OAK,[[0,0],[.055,0],[.055,.3],[.035,.33],[.05,.4],[.058,.5],[.034,.66],[.03,.8],[.046,.86],[.05,.98],[.034,1],[.05,1.05],[.055,1.09],[.04,1.14],[0,1.16]],x0+.02,0,D-.045);
+  const ax=x0,ay=1,bx=X(n-1)+.03,by=n*rise+.86,l=Math.hypot(bx-ax,by-ay);N.wood(OAK,l+.03,.06,.06,(ax+bx)/2,(ay+by)/2,D-.075,Math.atan2(by-ay,bx-ax));N.wood(OAK,R0-bx,.06,.06,(bx+R0)/2,by,D-.075);
+  const dx=-p.L/2+.47,dy=n*rise;E.wood(BROWN,.74,H-dy,.03,dx,(H+dy)/2);E.box(CREAM,.08,H-dy,.04,dx+.41,(H+dy)/2);E.knob(dx+.3,dy+.85,.03);
+  solid(N,x0-.05,R0,D+.03);
   // by the front of the house: a side window with a bamboo shade
   const wx=-p.L/2+1;Wst.window(wx,1.5,.95,1.35,{cell:5,bamboo:1,drapes:1,cols:2,cross:0});sun(Wst,wx,.9,.5,1.7);
   for(const x of[-p.L/2+2.4,-p.L/2+3.4])E.box('#e6dcc4',.3,.15,.012,-x,2.55);Wst.box('#efe9da',.36,.16,.02,wx+1.1,.2)},
@@ -692,13 +689,9 @@ const FIT={
   const x=-p.L/2+.55;for(const e of[-1,1])E.box('#f7f5ee',.03,1.5,.32,x+e*.43,.75);for(let i=0;i<5;i++)E.box('#f7f5ee',.86,.025,.32,x,.05+i*.36);E.box('#eceadf',.86,1.5,.01,x,.75);
   [['#7a3b3b',.05,.22],['#35565c',.04,.25],['#c9a24b',.06,.2],['#5d6b46',.045,.24],['#d8c9a5',.05,.21]].forEach(([k,w,h],i)=>{for(let j=0;j<2;j++)E.box(k,w,h,.18,x-.34+i*.056+j*.4,.42+j*.36+h/2,.06)});E.ball('#b3543c',.09,x+.2,.51,.16);E.ball('#5f8fa0',.08,x-.2,1.22,.16,1.2);
   solid(N,-2.95,-1.1,.55);solid(E,-p.L/2,x+.46,.34)},
- basement({N,E,Wst,p,sun}){const g=GRAY;N.six('#969ea0',-2,.82,2.05,g);N.window(1.95,1.62,1.05,.95,{cell:0,c:g,shutters:4,sc:'#7f888a',bare:1});const x=p.L/2-.95;Wst.window(x,1.62,.85,.95,{cell:5,c:g,shutters:4,sc:'#7f888a',bare:1});sun(Wst,x,.8,.6,1.5);sun(N,1.95,.9,.7,1.7);
+ basement({N,E,Wst,p,sun,end}){const g=GRAY,wx=end?0:1.95;N.six('#969ea0',-2,.82,2.05,g);if(end)N.six('#969ea0',1.95,.82,2.05,g);N.window(wx,1.62,1.05,.95,{cell:0,c:g,shutters:4,sc:'#7f888a',bare:1});const x=p.L/2-.95;Wst.window(x,1.62,.85,.95,{cell:5,c:g,shutters:4,sc:'#7f888a',bare:1});sun(Wst,x,.8,.6,1.5);sun(N,wx,.9,.7,1.7);
   // the pass-through and the cupboard under it
-  const e=-p.L/2+1.1;E.box('#5d6466',1.3,.75,.004,e,1.65);E.box('#4b5254',1.2,.65,.006,e,1.67);E.casing(g,1.3,.75,e,1.65,.06);E.box(g,1.5,.05,.2,e,1.25);for(const q of[-1,1]){E.box('#e3e6e6',.62,.5,.025,e+q*.32,.29);E.ball('#c9cdce',.014,e+q*.06,.42,.04)}},
- laundry({N,E,Wst,solid,p,end,sun}){const w=end?-1.55:-1.98,m=end?.15:1.62,c=end?.5:1.98;N.window(w,1.7,.8,.95,{cell:4,c:CAB,wood:1,shutters:4,sc:'#7d4517',sw:1,bare:1});sun(N,w,.7,.6,1.6);
-  for(let i=0;i<2;i++){const x=m+i*.71;N.box('#eef0f1',.68,.95,.7,x,.475);N.pic(7,.68,.93,x,.48,.704);N.box('#ffffff',.69,.02,.71,x,.955)}
-  N.cabinet(CAB,c,1.55,1.4,.75,.34,3);N.box('#7fcfc4',.2,.24,.12,m-.15,1.08,.25);N.box('#ffffff',.1,.05,.08,m-.15,1.225,.27);N.box('#f5f1e6',.42,.05,.3,m+.68,.99,.25);N.box('#d9a1a1',.4,.05,.29,m+.68,1.04,.25);N.box('#9fc0cf',.41,.05,.28,m+.68,1.09,.25);
-  if(end){N.cabinet(CAB,2.2,.08,1.35,.82,.62,2,{drawer:1});N.box('#6fb7a6',1.4,.04,.66,2.2,.92);for(let i=0;i<4;i++)N.wood('#c39a4d',.16,2.05,.03,-2.72+i*.165,1.03,i%2*.03);solid(N,m-.36,3,.74)}else solid(N,m-.36,3,.74)}};
+  const e=-p.L/2+1.1;E.box('#5d6466',1.3,.75,.004,e,1.65);E.box('#4b5254',1.2,.65,.006,e,1.67);E.casing(g,1.3,.75,e,1.65,.06);E.box(g,1.5,.05,.2,e,1.25);for(const q of[-1,1]){E.box('#e3e6e6',.62,.5,.025,e+q*.32,.29);E.ball('#c9cdce',.014,e+q*.06,.42,.04)}}};
 // The front of the house from indoors: always in the first room.
 function frontWall(b,p,sun,hitDoor){const x=1.55;b.casing(OAK,.92,2.08,-x,1.04,.1,1,.05);b.glow('#e9dab9',.92,2.08,.03,-x,1.04);b.pic(2,.52,1.02,-x,1.42,.034);b.box('#d9c698',.56,.3,.034,-x,.42);b.box('#f0e4c8',.46,.2,.042,-x,.42);b.knob(-x-.37,1,.03);
  b.window(.85,1.5,2.1,1.4,{cell:0,bamboo:1,drapes:1,cross:0});sun(b,.85,1.8,.5,2.2);hitDoor(-x)}
@@ -706,7 +699,7 @@ function furnishHouse(p,st,L,hit){const at=k=>{const w=p.walls[k],B=new T.Matrix
  const world=(b,x,z)=>v.set(x,0,z).applyMatrix4(b.B).clone();
  const solid=(b,x0,x1,d)=>{const a=world(b,x0,0),c=world(b,x1,d);p.solid.push([Math.min(a.x,c.x),Math.max(a.x,c.x),Math.min(a.z,c.z),Math.max(a.z,c.z)])};
  const sun=(b,x,w,near,far,slats)=>{const c=world(b,x,0),n=world(b,x,1).sub(c);p.suns.push({x:c.x,z:c.z,nx:Math.round(n.x),nz:Math.round(n.z),w,near,far,slats})};
- p.solid=[];const f=FIT[IN[p.r.id]];if(f)f({N,E,Wst,solid,sun,p,H:st.H,end:p.i===plan.length-1});
+ p.solid=[];const f=FIT[IN[p.r.id]];if(f)f({N,E,Wst,solid,sun,p,L,H:st.H,end:p.i===plan.length-1});
  if(p.i===0){const s=at(3);frontWall(s,p,sun,x=>hit(world(s,x,.05),s.w.rot))}
  lamp(st.light,L,0,p.mid,st.H);if(p.L>8.5&&st.light!=='none'&&!/fan/.test(st.light)){lamp(st.light,L,0,p.mid+p.L*.32,st.H);lamp(st.light,L,0,p.mid-p.L*.32,st.H)}}
 // Keeps a visitor from walking through the counters and the stairs.
@@ -911,7 +904,7 @@ async function sharpen(){if(working)return;working=true;for(;;){let best=null,fa
 const mark=()=>[...$('rooms').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===ri));
 const door=i=>V(0,plan[i].z0-(i?.75:.5));
 function rebuild(){stale=false;const c=spots[at]&&spots[at].a.c;for(const k of Object.keys(made))wipe(+k);for(const o of people.splice(0)){S.remove(o.g);for(const v of o.all)v.drop()}layout();go=null;at=lastAt=-1;
- $('rooms').replaceChildren(...plan.map(p=>{const b=el('button',{onclick:()=>{$('hint').hidden=true;jump(p.i)}},el('i'),el('span',{},called(p.r),...(p.st.place?[el('small',{textContent:p.r.name})]:[])));b.style.setProperty('--c',p.st.low||p.r.wall);return b}));mark();
+ $('rooms').replaceChildren(...plan.map(p=>{const b=el('button',{onclick:()=>{$('hint').hidden=true;jump(p.i)}},el('i'),el('span',{},...(p.st.place?[el('b',{textContent:p.st.place+': '}),p.r.name]:[p.r.name])));b.style.setProperty('--c',p.st.low||p.r.wall);return b}));mark();
  const k=c?spots.findIndex(s=>s.a.c===c):-1;if(k>=0){visit(k,true)}else{ri=Math.min(ri,plan.length-1);stand(ri)}}
 let tour=false;const n0=()=>spots.length;
 function stand(i){inside();tour=false;at=-1;lastAt=-1;go=null;cam.position.copy(door(i));yaw=0;pitch=-.02;enter(i);label();draw()}
@@ -929,7 +922,7 @@ function walkTo(p,y,pt,now){const from=cam.position.clone(),pts=[from],a=roomAt(
  go={pts,seg,far,y,y0:yaw,d,p0:pitch,pt,t:0,multi:a!==b,len:Math.min(5,.7+far*.34+Math.abs(d)*.25)};draw()}
 function visit(i,now){if(out)inside();at=lastAt=i;const s=spots[i],[w,h]=outer(s.a),v=Math.tan(cam.fov*Math.PI/360),d=Math.min(W/2,Math.max((w/2+.05)/(v*cam.aspect),(h/2+.06)/v,.5));walkTo(s.c.clone().addScaledVector(s.nn,d),s.rot,0,now);label();sharpen()}
 function nextSpot(){const p=plan[ri];if(at>=0)return at+1;if(lastAt>=0&&spots[lastAt].room===ri)return Math.min(lastAt+1,spots.length-1);return p.first}
-function label(){if(out){$('t').textContent='Mom’s house';$('s').textContent=num(n0())+' in '+plan.length+' rooms';$('zoom').hidden=$('exit').hidden=$('pad').hidden=true;$('back').disabled=true;$('next').disabled=false;$('next').textContent='Come on in';const b=$('bar').offsetHeight;if(b!==label.b){label.b=b;fit()}return}const s=spots[at],p=plan[s?s.room:ri],n=spots.length;$('t').textContent=s?s.a.t:called(p.r);$('s').textContent=s?[s.a.c,size(s.a),(at-p.first+1)+' of '+p.n+' in '+p.r.name].filter(Boolean).join(' · '):p.n?(p.st.place?p.r.name+' · ':'')+num(p.n)+' in this room':'Nothing is hanging here yet';
+function label(){if(out){$('t').textContent='Mom’s house';$('s').textContent=num(n0())+' in '+plan.length+' rooms';$('zoom').hidden=$('exit').hidden=$('pad').hidden=true;$('back').disabled=true;$('next').disabled=false;$('next').textContent='Come on in';const b=$('bar').offsetHeight;if(b!==label.b){label.b=b;fit()}return}const s=spots[at],p=plan[s?s.room:ri],n=spots.length;$('t').textContent=s?s.a.t:full(p.r);$('s').textContent=s?[s.a.c,size(s.a),(at-p.first+1)+' of '+p.n+' in '+p.r.name].filter(Boolean).join(' · '):p.n?num(p.n)+' in this room':'Nothing is hanging here yet';
  $('zoom').hidden=$('exit').hidden=!s;$('pad').hidden=!!s;$('exit').textContent=tour?'Exit tour':'Step back';$('back').disabled=!n||at===0||(at<0&&ri===0&&lastAt<0);$('next').disabled=!n;$('next').textContent=at<0?(lastAt>=0&&spots[lastAt].room===ri?'Continue the tour':'Start the tour'):at===n-1?'Back to the start':'Next';const b=$('bar').offsetHeight;if(b!==label.b){label.b=b;fit()}}
 $('next').onclick=()=>{$('hint').hidden=true;if(out)return goIn();const k=nextSpot();tour=true;k>=spots.length?jump(0):visit(k)};
 $('back').onclick=()=>{const k=at>=0?at-1:lastAt>=0&&spots[lastAt].room===ri?lastAt:plan[ri].first-1;if(k>=0){tour=true;visit(k)}};
