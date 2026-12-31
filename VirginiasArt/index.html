@@ -101,10 +101,21 @@ input[type=color]{width:100%;height:48px;padding:4px;border:1px solid #8a9c9f;bo
 .pic img{background:none}
 @media(max-width:620px){#rooms{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 12px 8px}#rooms button{font-size:14px;padding:4px 10px}header h1{display:none}#pad button{width:48px;height:48px}#bar>div{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center;text-align:left}#bar h2,#bar p{grid-column:1}#bar h2{font-size:21px}#zoom{grid-column:2;grid-row:1/3;margin:0;padding:8px 12px}#bar>button{padding:8px 6px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}#foot h2{font-size:20px}}
 #wait{background:var(--wall);z-index:3}#wt{max-width:34ch;margin:0 auto 14px}#wb button{color:var(--ink);margin:4px}#wb .main{color:#fff}
+#show{display:flex;flex-direction:column;background:var(--deep);overflow:hidden}
+#stage{flex:1;min-height:0;width:100%;padding:24px;border:0;border-radius:0;background:none;cursor:zoom-in;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+#stage:focus-visible{outline-offset:-5px}
+#stage img{display:block;width:100%;height:100%;object-fit:contain;-webkit-user-drag:none}
+#sbar{flex:none;display:flex;align-items:center;gap:12px 24px;background:#fff;padding:12px 20px}
+#cap{flex:1}#cap h2{font-size:25px}#cap p{margin:4px 0 0;color:var(--soft);font-size:16px}
+#sb{display:flex;gap:10px}#sb button{min-height:60px;min-width:120px;font-size:19px}#sb #snext{min-width:170px}
+@media(max-width:760px){#stage{padding:12px}#sbar{flex-direction:column;align-items:stretch;padding:10px 12px}#cap{min-height:56px}#cap h2{font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sb button{flex:1;min-width:0;padding:8px 4px}#sb #snext{flex:1.7;min-width:0}}
+@media(max-width:400px){nav button{font-size:14px!important;padding:8px 2px!important}}
+@media(max-height:480px){#sbar{flex-direction:row;padding:6px 12px}#stage{padding:8px}#cap{min-height:0}#sb button{min-height:46px}}
 </style></head><body>
 <header><h1>V. Kreterfield</h1>
 <nav aria-label="Views">
 <button data-v="walk" aria-pressed="true">Walk</button>
+<button data-v="show" aria-pressed="false">Slide show</button>
 <button data-v="all" aria-pressed="false">All paintings</button>
 <button data-v="pick" aria-pressed="false">Choose</button>
 </nav></header>
@@ -113,7 +124,7 @@ input[type=color]{width:100%;height:48px;padding:4px;border:1px solid #8a9c9f;bo
 <div id="rooms" role="group" aria-label="Go to a room"></div>
 <canvas id="c" tabindex="0" aria-label="Gallery rooms. Left and right arrow keys turn, up and down walk, Escape steps back from a painting. The room buttons go straight to a room."></canvas>
 <div id="fade"></div>
-<div id="wait"><div><p id="wt" role="status">Opening the gallery…</p><div id="wb" hidden><button id="again" class="main">Try again</button> <button id="plain">All paintings</button></div></div></div>
+<div id="wait"><div><p id="wt" role="status">Opening the gallery…</p><div id="wb" hidden><button id="again" class="main">Try again</button> <button id="slow">Slide show</button> <button id="plain">All paintings</button></div></div></div>
 <div id="hint" hidden>Tap anywhere to walk there, or use the arrows. Drag to look around.</div>
 <div id="pad" role="group" aria-label="Walk and turn" hidden><button data-k="ArrowLeft" aria-label="Turn left">↺</button><button data-k="ArrowUp" aria-label="Walk forward">↑</button><button data-k="ArrowDown" aria-label="Walk back">↓</button><button data-k="ArrowRight" aria-label="Turn right">↻</button></div>
 <div id="bar">
@@ -122,6 +133,11 @@ input[type=color]{width:100%;height:48px;padding:4px;border:1px solid #8a9c9f;bo
 <button id="exit" hidden>Exit tour</button>
 <button id="next" class="main">Start the tour</button>
 </div>
+</section>
+<section id="show" aria-label="Slide show" hidden>
+<button id="stage" aria-label="See this painting up close"><img id="si" alt=""></button>
+<div id="sbar"><div id="cap" aria-live="polite"><h2 id="st"></h2><p id="ss"></p></div>
+<div id="sb"><button id="sback">Back</button><button id="play">Play</button><button id="snext" class="main">Next</button></div></div>
 </section>
 <section id="all" class="page" hidden>
 <h2>All paintings</h2>
@@ -261,7 +277,7 @@ async function save(){const s=JSON.stringify(rooms);
  if(busy){again=true;return}busy=true;
  try{await ref.set({rooms:JSON.parse(s)});saved=s;say('Saved.')}catch(e){say('That change wasn’t saved. Check your connection and change something again.')}
  busy=false;if(again){again=false;save()}}
-function take(list){const r=clean(list);if(!r.length)return;const s=JSON.stringify(r);if(s===JSON.stringify(rooms))return;rooms=r;stale=true;pr=Math.min(pr,rooms.length-1);if(view==='pick')picks();else if(view==='walk'&&ready){rebuild()}}
+function take(list){const r=clean(list);if(!r.length)return;const s=JSON.stringify(r);if(s===JSON.stringify(rooms))return;rooms=r;stale=true;pr=Math.min(pr,rooms.length-1);if(view==='pick')picks();else if(view==='show')slides();else if(view==='walk'&&ready){rebuild()}}
 function local(){if(mode==='db')return;mode='local';try{const s=localStorage.getItem('gallery2');if(s)take(JSON.parse(s))}catch(e){}note()}
 if(window.PUBLIC)document.querySelector('nav [data-v=pick]').remove(); // the public copy has fixed rooms: nothing to choose, nothing to save
 else (async()=>{let db=null;const slow=setTimeout(()=>{if(mode==='wait')say('Saved choices can’t be reached yet. Changes made now won’t be kept.')},10000);
@@ -278,9 +294,9 @@ const picture=c=>got[c]?Promise.resolve(got[c]):waiting[c]||(waiting[c]=new Prom
 
 /* ---------- views ---------- */
 let view='walk',stale=true,ready=false;
-function show(v){view=v;for(const s of['walk','all','pick'])$(s).hidden=s!==v;
+function show(v){view=v;if(v!=='show')playing(false);for(const s of['walk','show','all','pick'])$(s).hidden=s!==v;
  for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',b.dataset.v===v);
- if(v==='walk'){if(ready){fit();if(stale)rebuild();fit()}}else if(v==='all')list();else picks()}
+ if(v==='walk'){if(ready){fit();if(stale)rebuild();fit()}}else if(v==='show')slides();else if(v==='all')list();else picks()}
 for(const b of document.querySelectorAll('nav button'))b.onclick=()=>show(b.dataset.v);
 const find=(a,q)=>{const text=(a.c+' '+a.t+' '+a.s+' '+a.g+' '+a.y).toLowerCase().split(/[^a-z0-9]+/);return q.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).every(w=>text.some(x=>x.startsWith(w)))};
 const roomOf=c=>rooms.findIndex(r=>r.hang.includes(c));
@@ -288,6 +304,31 @@ $('f').append(el('option',{value:'',textContent:'All subjects'}),...[...new Set(
 function list(){const r=ART.filter(a=>(!$('f').value||a.s===$('f').value)&&find(a,$('q').value));$('n').textContent=num(r.length);
  $('g').replaceChildren(...r.map(a=>{const k=roomOf(a.c);return el('div',{},el('button',{className:'pic',ariaLabel:'See '+a.t+' up close',onclick:()=>zoom(a)},el('img',{src:TH[a.c],alt:'',loading:'lazy'})),el('h3',{textContent:a.t}),el('p',{textContent:[a.c,size(a),a.y].filter(Boolean).join(' · ')}),el('p',{textContent:k<0?'Not hanging':'In '+rooms[k].name}))}))}
 $('q').oninput=$('f').onchange=list;
+
+/* ---------- slide show: every painting, in the order of the rooms, then any that aren't hanging ---------- */
+let line=[],si=0,play=0,token=0,on=false,awake=null;
+const HOLD=6000;
+function slides(){const c=line[si]&&line[si].c,h=rooms.flatMap(r=>r.hang);line=[...h.map(c=>by[c]),...ART.filter(a=>!h.includes(a.c))];si=Math.max(0,line.findIndex(a=>a.c===c));slide()}
+function slide(){const a=line[si],me=++token,i=$('si'),n=line.length;clearTimeout(play);
+ $('st').textContent=a.t;$('ss').textContent=[(si+1)+' of '+n,a.c,size(a),a.y].filter(Boolean).join(' · ');
+ $('sback').disabled=!si;$('snext').textContent=si===n-1?'Start over':'Next';
+ i.alt=a.d||a.t;const small=TH[a.c];if(!got[a.c]){if(small)i.src=small;else i.removeAttribute('src')}
+ const next=()=>{if(me===token&&on)play=setTimeout(()=>{if(document.hidden||$('d').open)return next();move(1)},HOLD)};
+ limit(picture(a.c),15000).then(u=>{if(me!==token)return;i.src=u;const b=line[si+1];if(b)picture(b.c).catch(()=>{});
+  // a phone shouldn't have to hold all the large pictures at once
+  const near=new Set(line.slice(Math.max(0,si-3),si+3).map(x=>x.c));for(const c of Object.keys(got))if(!near.has(c))delete got[c];
+ }).catch(()=>{if(me===token)$('ss').textContent+=small?' · showing the small picture, the large one didn’t load':' · this picture didn’t load'}).then(next)}
+const move=d=>{si=(si+d+line.length)%line.length;slide()};
+function playing(x){if(x===on)return;on=x;$('play').textContent=on?'Pause':'Play';$('play').setAttribute('aria-label',on?'Pause the slide show':'Play the slide show by itself');$('cap').setAttribute('aria-live',on?'off':'polite');
+ clearTimeout(play);if(on)slide();
+ // keep the phone's screen on while it plays, where the browser allows that
+ if(on&&navigator.wakeLock)navigator.wakeLock.request('screen').then(w=>{if(on)awake=w;else w.release()}).catch(()=>{});else if(awake){awake.release().catch(()=>{});awake=null}}
+$('snext').onclick=()=>move(1);$('sback').onclick=()=>{if(si)move(-1)};$('play').onclick=()=>playing(!on);
+{const s=$('stage');let p=null,swiped=false;
+ s.onpointerdown=e=>{swiped=false;p=e.isPrimary?{x:e.clientX,y:e.clientY}:null};s.onpointercancel=()=>p=null;
+ s.onpointerup=e=>{if(!p||!e.isPrimary)return;const x=e.clientX-p.x,y=e.clientY-p.y;p=null;if(Math.abs(x)<40||Math.abs(x)<Math.abs(y)*1.3)return;swiped=true;if(x<0)move(1);else if(si)move(-1)};
+ s.ondragstart=e=>e.preventDefault();s.onclick=()=>{if(swiped){swiped=false;return}playing(false);zoom(line[si])}}
+document.addEventListener('keydown',e=>{if(view!=='show'||$('d').open||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='ArrowRight'){e.preventDefault();move(1)}else if(e.key==='ArrowLeft'){e.preventDefault();if(si)move(-1)}});
 
 let pr=0;
 function picks(){const r=rooms[pr],go=f=>()=>{f();changed();picks()};
@@ -486,12 +527,12 @@ function setup(){const c=$('c');
 const script=(src,ok)=>new Promise((yes,no)=>{if(ok())return yes();const s=el('script',{src});s.onload=()=>ok()?yes():no(Error(src));s.onerror=()=>{s.remove();no(Error(src))};document.head.append(s)});
 const limit=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(Error('slow')),ms))]);
 let tries=0,set=false;
-function trouble(t){tries++;$('wt').textContent=t+' You can try again, or see every painting as a plain list.';$('wb').hidden=$('wait').hidden=false;$('hint').hidden=$('pad').hidden=true}
+function trouble(t){tries++;$('wt').textContent=t+' You can try again, or look through the paintings another way.';$('wb').hidden=$('wait').hidden=false;$('hint').hidden=$('pad').hidden=true}
 function opened(){fit();if(stale)rebuild();fit();$('wait').hidden=true;$('pad').hidden=at>=0}
 async function open3d(){const me=++tries;$('wb').hidden=true;$('wait').hidden=false;$('wt').textContent='Opening the gallery…';
  const slow=setTimeout(()=>{if(me===tries)$('wt').textContent='Still opening. This can take a moment on a slow connection…'},6000);
  try{
-  await limit(Promise.all([script('thumbs.js',()=>window.THUMBS).then(()=>{TH=window.THUMBS;if(view==='all')list();else if(view==='pick')picks()}),
+  await limit(Promise.all([script('thumbs.js',()=>window.THUMBS).then(()=>{TH=window.THUMBS;if(view==='all')list();else if(view==='show')slides();else if(view==='pick')picks()}),
    limit(script('three-159.min.js',()=>window.THREE),10000).catch(()=>script('https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js',()=>window.THREE))]),25000);
   if(me!==tries)return;T=window.THREE;
   if(document.fonts)await Promise.race([document.fonts.load('70px "Gilda Display"').catch(()=>{}),new Promise(r=>setTimeout(r,1500))]);
@@ -499,7 +540,8 @@ async function open3d(){const me=++tries;$('wb').hidden=true;$('wait').hidden=fa
   ready=true;stale=true;opened();$('hint').hidden=false
  }catch(e){console.warn('gallery',e);if(me!==tries)return;ready=false;trouble(window.THREE&&window.THUMBS?'The 3D rooms can’t open on this device.':'The gallery didn’t finish loading.')}
  finally{clearTimeout(slow)}}
-$('again').onclick=open3d;$('plain').onclick=()=>show('all');
+$('again').onclick=open3d;$('plain').onclick=()=>show('all');$('slow').onclick=()=>show('show');
+if(location.hash==='#slideshow')show('show'); // a link straight to the slide show
 note();open3d();
 }
 </script>
