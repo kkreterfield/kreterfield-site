@@ -111,6 +111,7 @@ input[type=color]{width:100%;height:48px;padding:4px;border:1px solid #8a9c9f;bo
 @media(max-width:760px){#stage{padding:12px}#sbar{flex-direction:column;align-items:stretch;padding:10px 12px}#cap{min-height:56px}#cap h2{font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sb button{flex:1;min-width:0;padding:8px 4px}#sb #snext{flex:1.7;min-width:0}}
 @media(max-width:400px){nav button{font-size:14px!important;padding:8px 2px!important}}
 @media(max-height:480px){#sbar{flex-direction:row;padding:6px 12px}#stage{padding:8px}#cap{min-height:0}#sb button{min-height:46px}}
+#vr{position:absolute;z-index:3;right:12px;top:calc(var(--top,0px) + 12px)}
 </style></head><body>
 <header><h1>V. Kreterfield</h1>
 <nav aria-label="Views">
@@ -124,6 +125,7 @@ input[type=color]{width:100%;height:48px;padding:4px;border:1px solid #8a9c9f;bo
 <div id="rooms" role="group" aria-label="Go to a room"></div>
 <canvas id="c" tabindex="0" aria-label="Gallery rooms. Left and right arrow keys turn, up and down walk, Escape steps back from a painting. The room buttons go straight to a room."></canvas>
 <div id="fade"></div>
+<button id="vr" class="main" hidden>Enter VR</button>
 <div id="wait"><div><p id="wt" role="status">Opening the gallery…</p><div id="wb" hidden><button id="again" class="main">Try again</button> <button id="slow">Slide show</button> <button id="plain">All paintings</button></div></div></div>
 <div id="hint" hidden>Tap anywhere to walk there, or use the arrows. Drag to look around.</div>
 <div id="pad" role="group" aria-label="Walk and turn" hidden><button data-k="ArrowLeft" aria-label="Turn left">↺</button><button data-k="ArrowUp" aria-label="Walk forward">↑</button><button data-k="ArrowDown" aria-label="Walk back">↓</button><button data-k="ArrowRight" aria-label="Turn right">↻</button></div>
@@ -540,7 +542,7 @@ const outer=a=>[a.w*SC+2*(MAT+BAR),a.h*SC+2*(MAT+BAR)];
 const flat=o=>new T.MeshBasicMaterial(o),lit=c=>new T.MeshLambertMaterial({color:c});
 const tex=(w,h,draw)=>{const c=el('canvas',{width:w,height:h});draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
 const V=(x,z)=>new T.Vector3(x,EYE,z);let UP;
-const draw=()=>{if(!queued){queued=true;requestAnimationFrame(tick)}};
+const draw=()=>{if(!queued&&!vr){queued=true;requestAnimationFrame(tick)}};
 
 const FREE=.64;
 // Where everything goes. Rooms run in a line, each entered from its south end.
@@ -585,7 +587,7 @@ const cube=(w,h,d,x,y,z,c)=>[new T.BoxGeometry(w,h,d),at3(x,y,z),c];
 const lying=(w,l,m,y,z)=>{const p=new T.Mesh(new T.PlaneGeometry(w,l),m);p.rotation.x=-Math.PI/2;p.position.set(0,y,z);return p};
 
 const frame=(w,h)=>{const s=new T.Shape([[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]].map(p=>new T.Vector2(...p))),a=w/2-BAR,b=h/2-BAR;s.holes.push(new T.Path([[-a,-b],[-a,b],[a,b],[a,-b]].map(p=>new T.Vector2(...p))));return new T.ExtrudeGeometry(s,{depth:.03,bevelEnabled:true,bevelThickness:.006,bevelSize:.006,bevelOffset:-.006,bevelSegments:2})};
-function make(i){if(made[i])return;const p=plan[i],g=new T.Group(),mir=new T.Group(),hits=[],color=p.r.wall,fm=lit(FR[p.r.frame]),mat=flat({map:kit.mat}),trims=[],bright=[],white='#fffdf8',wood=mix(color,'#000000',.1);made[i]={g,hits,art:[]};S.add(g);mir.scale.y=-1;g.add(mir);
+function make(i){if(made[i])return;const p=plan[i],g=new T.Group(),mir=new T.Group(),hits=[],color=p.r.wall,fm=lit(FR[p.r.frame]),mat=flat({map:kit.mat}),trims=[],bright=[],white='#fffdf8',wood=mix(color,'#000000',.1);made[i]={g,hits,mir,parts:[],art:[]};S.add(g);mir.scale.y=-1;g.add(mir);
  const add=(...o)=>g.add(...o),hit=(o,u)=>{Object.assign(o.userData,u);hits.push(o)};
  for(const w of p.walls){const G=new T.Group(),M=new T.Group();for(const q of[G,M]){q.position.set(w.x,0,w.z);q.rotation.y=w.rot}g.add(G);mir.add(M);const m=flat({map:wallTex(w,color)}),
    base=new T.Matrix4().makeRotationY(w.rot).setPosition(w.x,0,w.z),trim=(bw,h,d,x,y,c=white)=>trims.push([new T.BoxGeometry(bw,h,d),base.clone().multiply(at3(x,y,d/2)),c]),
@@ -605,8 +607,8 @@ function make(i){if(made[i])return;const p=plan[i],g=new T.Group(),mir=new T.Gro
   if(w.list.length){const xs=w.list.map(s=>s.x),a=Math.min(...xs)-.5,b=Math.max(...xs)+.5;trims.push([new T.BoxGeometry(b-a,.03,.035),base.clone().multiply(at3((a+b)/2,H-.06,1)),'#2b2c2d'])}
   // spotlights on a track, each turned to its column
   for(const c of w.cols){const t=base.clone().multiply(at3(c.x,H-.2,.97,.62));trims.push([kit.can,t,'#2b2c2d'],[kit.lens,t,'#fff'],[kit.arm,base.clone().multiply(at3(c.x,H-.11,1)),'#2b2c2d'])}
-  for(const s of w.list){const[ow,oh]=outer(s.a),pm=flat({color:'#e9e7e0'}),piece=(geo,mt,z)=>hit(both(geo,mt,s.x,s.y,z),{k:s.k});
-   piece(frame(ow,oh),fm,0);piece(new T.PlaneGeometry(ow-BAR,oh-BAR),mat,.01);piece(new T.PlaneGeometry(s.a.w*SC,s.a.h*SC),pm,.0125);made[i].art.push({c:s.a.c,k:s.k,m:pm,sharp:0})}}
+  for(const s of w.list){const[ow,oh]=outer(s.a),pm=flat({color:'#e9e7e0'}),piece=(geo,mt,z)=>{const o=both(geo,mt,s.x,s.y,z);hit(o,{k:s.k});return o};
+   made[i].parts.push(piece(frame(ow,oh),fm,0),piece(new T.PlaneGeometry(ow-BAR,oh-BAR),mat,.01));const o=piece(new T.PlaneGeometry(s.a.w*SC,s.a.h*SC),pm,.0125);made[i].art.push({c:s.a.c,k:s.k,m:pm,o,sharp:0})}}
  const N=p.L,top=p.z0-N;
  // floor: planks you can faintly see the room in, with the light and corner shadows laid over them
  let t=oak.clone();t.needsUpdate=true;t.repeat.set(W/1.6,N/3.2);const fl=lying(W,N,flat({map:t,transparent:true,opacity:.84}),0,p.mid);fl.renderOrder=1;add(fl);hit(fl,{floor:1});
@@ -620,7 +622,7 @@ function make(i){if(made[i])return;const p=plan[i],g=new T.Group(),mir=new T.Gro
  const sl=s0-s1;for(const x of[-1,1])bright.push(cube(.04,.58,sl+.08,x*(sw/2+.02),H+.28,(s0+s1)/2,x<0?'#f4f5f2':'#e6e9e8'));for(const z of[s0+.02,s1-.02])bright.push(cube(sw,.58,.04,0,H+.28,z,'#edefec'));
  const bars=Math.max(2,Math.round(sl/.9));for(let j=1;j<bars;j++)trims.push(cube(sw,.05,.035,0,H+.52,s0-sl*j/bars,'#dfe3e2'));trims.push(cube(.035,.05,sl,0,H+.52,(s0+s1)/2,'#dfe3e2'));
  add(new T.Mesh(fuse(trims),kit.paint2));add(new T.Mesh(fuse(bright),kit.plain));
- furnish(p,g,color);
+ furnish(p,g,color);lighten(i);
  for(const a of made[i].art)load(a.c,TH[a.c],380).then(x=>{if(a.sharp||!made[i])return x.dispose();put(a,x)})}
 
 // Light on the floor: a soft patch under the skylight, the walls' color near them, and dark corners.
@@ -663,8 +665,8 @@ async function guests(){ // one at a time, nearest room first, once the painting
      const A=new T.Vector3(),B=new T.Vector3(),C=new T.Vector3();o.lead=()=>{v.spot(a[0].hands[hand],A);d.spot(a[1].clip,B);for(let i=0;i<=N;i++){const t=i/N;C.lerpVectors(A,B,t);C.y-=Math.sin(Math.PI*t)*.13;for(let j=0;j<4;j++){const c=(j*Math.PI)/2;pt.set([C.x+Math.cos(c)*.005,C.y+Math.sin(c)*.005,C.z+Math.cos(c)*.005],(i*4+j)*3)}}lead.geometry.attributes.position.needsUpdate=true;}}
     await Promise.all(o.all.map(q=>q.ready));people.push(o);S.add(g);act(performance.now()/1000,true);draw()}catch(e){guests['x'+n]=1}}}finally{guests.on=false}}
 // Moves the visitors in and near this room; anyone the viewer is about to walk through steps out of sight.
-const inWay=o=>{const s=at>=0&&spots[at];if(!s)return false;const c=cam.position,dx=s.c.x-c.x,dz=s.c.z-c.z,u=Math.max(0,Math.min(1,((o.x-c.x)*dx+(o.z-c.z)*dz)/(dx*dx+dz*dz||1)));return Math.hypot(c.x+dx*u-o.x,c.z+dz*u-o.z)<(o.lead?1.05:.75)};
-function act(t,all){let live=false;for(const o of people){const near=Math.abs(o.i-ri)<=1&&!!made[o.i],d=Math.hypot(cam.position.x-o.x,cam.position.z-o.z);o.g.visible=near&&d>(o.lead?1:.75)&&!inWay(o);if(!o.g.visible||(!all&&(still||pace>1)))continue;live=true;for(const v of o.all)v.pose(t+o.off);if(o.lead)o.lead()}return live&&!still&&pace<2}
+const inWay=o=>{const s=at>=0&&spots[at];if(!s)return false;const c=eye(),dx=s.c.x-c.x,dz=s.c.z-c.z,u=Math.max(0,Math.min(1,((o.x-c.x)*dx+(o.z-c.z)*dz)/(dx*dx+dz*dz||1)));return Math.hypot(c.x+dx*u-o.x,c.z+dz*u-o.z)<(o.lead?1.05:.75)};
+function act(t,all){let live=false;const me=eye();for(const o of people){const near=Math.abs(o.i-ri)<=1&&!!made[o.i],d=Math.hypot(me.x-o.x,me.z-o.z);o.g.visible=near&&d>(o.lead?1:.75)&&!inWay(o);if(!o.g.visible||(!all&&(still||pace>1)))continue;live=true;for(const v of o.all)v.pose(t+o.off);if(o.lead)o.lead()}return live&&!still&&pace<2}
 // On a slow phone the long coats get thinner first, then everyone stands still.
 function pacing(ms){if(ms>400)return;slowRun=ms>62?slowRun+1:Math.max(0,slowRun-2);if(slowRun>24&&pace<2&&!window.KEEPBEST){slowRun=0;pace++;for(const o of people)for(const v of o.all)v.thin(pace)}}
 
@@ -715,13 +717,13 @@ const load=(c,u,max)=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{co
 function wipe(i){const m=made[i];if(!m)return;delete made[i];S.remove(m.g);const done=new Set();const own=new Set([kit.paint,kit.paint2,kit.plain,kit.mat,kit.ceil,kit.sky]);m.g.traverse(o=>{if(o.userData.keep)return;if(o.geometry)o.geometry.dispose();const q=o.material;if(q&&!done.has(q)&&!own.has(q)){done.add(q);if(q.map&&!own.has(q.map))q.map.dispose();q.dispose()}})}
 // Keep this room and its neighbors built. Small pictures are enough from across the room,
 // so the large ones load only for paintings close by, the one being visited and the next one.
-function enter(i){ri=i;mark();for(const k of Object.keys(made))if(k<i-1||k>i+2)wipe(+k);for(const k of[i,i+1,i-1,i+2])if(plan[k])make(k);draw();
+function enter(i){ri=i;mark();for(const k of Object.keys(made))if(k<i-1||k>i+2)wipe(+k);for(const k of[i,i+1,i-1,i+2])if(plan[k])make(k);if(vr)for(const k of Object.keys(made))lighten(+k);draw();
  for(const[k,o]of Object.entries(made))if(+k!==i)for(const a of o.art)if(a.sharp===1){a.sharp=0;load(a.c,TH[a.c],380).then(x=>a.sharp?x.dispose():put(a,x))}
  sharpen()}
 let working=false;
-async function sharpen(){if(working)return;working=true;for(;;){let best=null,far=1.7;
-  for(const o of Object.values(made))for(const a of o.art){if(a.sharp)continue;const d=a.k===at?0:at>=0&&a.k===at+1?.01:spots[a.k].room===ri?spots[a.k].c.distanceTo(cam.position):9;if(d<far){far=d;best=a}}
-  if(!best)break;best.sharp=2;try{const x=await load(best.c,await picture(best.c),900);if(best.sharp!==2)x.dispose();else{best.sharp=1;put(best,x)}}catch(e){best.sharp=3}}
+async function sharpen(){if(working)return;working=true;for(;;){let best=null,far=vr?2.4:1.7;const me=eye();
+  for(const o of Object.values(made))for(const a of o.art){if(a.sharp)continue;const d=a.k===at?0:at>=0&&a.k===at+1?.01:spots[a.k].room===ri?spots[a.k].c.distanceTo(me):9;if(d<far){far=d;best=a}}
+  if(!best)break;best.sharp=2;try{const x=await load(best.c,await picture(best.c),vr?1400:900);if(best.sharp!==2)x.dispose();else{best.sharp=1;put(best,x)}}catch(e){best.sharp=3}}
  working=false;guests()}
 
 const mark=()=>[...$('rooms').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===ri));
@@ -733,7 +735,7 @@ let tour=false;
 function stand(i){tour=false;at=-1;lastAt=-1;go=null;cam.position.copy(door(i));yaw=0;pitch=-.02;enter(i);label();draw()}
 function blink(f){if(still)return f();$('fade').classList.add('on');setTimeout(()=>{f();requestAnimationFrame(()=>$('fade').classList.remove('on'))},290)}
 const jump=i=>blink(()=>stand(i));
-function fit(){const r=$('walk').getBoundingClientRect(),b=$('bar').offsetHeight,top=$('rooms').offsetHeight,h=r.height-b-top;if(!r.width||h<=0||!R)return;$('walk').style.setProperty('--bar',b+'px');$('walk').style.setProperty('--top',top+'px');$('c').style.height=h+'px';R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(r.width,h,false);cam.aspect=r.width/h;cam.fov=cam.aspect<.8?72:cam.aspect<1.3?64:56;cam.updateProjectionMatrix();if(at>=0&&!go)visit(at,true);draw()}
+function fit(){const r=$('walk').getBoundingClientRect(),b=$('bar').offsetHeight,top=$('rooms').offsetHeight,h=r.height-b-top;if(!r.width||h<=0||!R||vr)return;$('walk').style.setProperty('--bar',b+'px');$('walk').style.setProperty('--top',top+'px');$('c').style.height=h+'px';R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(r.width,h,false);cam.aspect=r.width/h;cam.fov=cam.aspect<.8?72:cam.aspect<1.3?64:56;cam.updateProjectionMatrix();if(at>=0&&!go)visit(at,true);draw()}
 
 /* ---------- walking ---------- */
 const turnBy=(a,b)=>((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
@@ -758,9 +760,10 @@ const loose=()=>{go=null;tour=false;if(at>=0){at=-1;label()}};
 const inRoom=(p,v)=>V(Math.max(-W/2+.5,Math.min(W/2-.5,v.x)),Math.max(p.z0-p.L+.5,Math.min(p.z0-.5,v.z)));
 // Through a doorway: going on, stop just inside and look ahead; going back, look back down that room.
 function through(to){loose();const p=plan[to];to>ri?walkTo(door(to),0,-.02):walkTo(V(0,p.z0-p.L+.6),Math.PI,-.02);label()}
-function step(x,z){const p=plan[roomAt(cam.position.z)],e=.42,n=p.z0-e,s=p.z0-p.L+e,gap=DW/2-.25,ok=Math.abs(cam.position.x)<=gap+.02;
- const north=p.i<plan.length-1,south=p.i>0;if(z>n&&!(south&&ok))z=n;if(z<s&&!(north&&ok))z=s;x=Math.max(-W/2+e,Math.min(W/2-e,x));if(z>n||z<s)x=Math.max(-gap,Math.min(gap,x));cam.position.set(x,cam.position.y+(EYE-cam.position.y)*.15,z)}
-function tick(now){queued=false;const dt=Math.min(.05,(now-last)/1000||.016);last=now;let more=false;
+function bound(x0,z0,x,z){const p=plan[roomAt(z0)],e=.42,n=p.z0-e,s=p.z0-p.L+e,gap=DW/2-.25,ok=Math.abs(x0)<=gap+.02;
+ const north=p.i<plan.length-1,south=p.i>0;if(z>n&&!(south&&ok))z=n;if(z<s&&!(north&&ok))z=s;x=Math.max(-W/2+e,Math.min(W/2-e,x));if(z>n||z<s)x=Math.max(-gap,Math.min(gap,x));return[x,z]}
+function step(x,z){[x,z]=bound(cam.position.x,cam.position.z,x,z);cam.position.set(x,cam.position.y+(EYE-cam.position.y)*.15,z)}
+function tick(now){queued=false;if(vr)return;const dt=Math.min(.05,(now-last)/1000||.016);last=now;let more=false;
  if(go){const g=go;g.t=Math.min(1,g.t+dt/g.len);const e=g.t<.5?2*g.t**2:1-((2-2*g.t)**2)/2,q=e*g.far;let i=1;while(i<g.pts.length-1&&q>g.seg[i])i++;const l=g.seg[i]-g.seg[i-1];cam.position.lerpVectors(g.pts[i-1],g.pts[i],l?(q-g.seg[i-1])/l:1);
   if(g.multi){const v=g.pts[i].clone().sub(g.pts[i-1]),want=i===g.pts.length-1&&g.t>.55?g.y:Math.atan2(-v.x,-v.z);yaw+=turnBy(yaw,want)*(1-Math.exp(-dt*4.5));if(g.t===1){const r=turnBy(yaw,g.y);if(Math.abs(r)<.003){yaw=g.y;go=null}}}else{yaw=g.y0+g.d*e;if(g.t===1)go=null}
   if(!go&&spot.visible)spot.visible=false;
@@ -777,7 +780,7 @@ let spot=null;
 function ring(p){if(!spot)return;const was=spot.visible;spot.visible=!!p;if(p)spot.position.set(p.x,.012,p.z);if(p||was)draw()}
 function setup(){const c=$('c');
  UP=new T.Vector3(0,1,0);R=new T.WebGLRenderer({canvas:c,antialias:true});
- S=new T.Scene();S.background=new T.Color('#14201f');cam=new T.PerspectiveCamera(60,1,.05,90);cam.rotation.order='YXZ';
+ S=new T.Scene();S.background=new T.Color('#14201f');cam=new T.PerspectiveCamera(60,1,.05,90);cam.rotation.order='YXZ';rig=new T.Group();rig.add(cam);S.add(rig);R.xr.enabled=true;
  S.add(new T.HemisphereLight('#ffffff','#e2d8cc',2.5));const sun=new T.DirectionalLight('#fff6e6',1);sun.position.set(1,3,2);S.add(sun);
  spot=new T.Mesh(new T.RingGeometry(.15,.2,40),flat({color:'#fff',transparent:true,opacity:.9,depthWrite:false}));spot.rotation.x=-Math.PI/2;spot.visible=false;S.add(spot);
  let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
@@ -819,6 +822,80 @@ function setup(){const c=$('c');
  window.sized=new ResizeObserver(()=>{if(view==='walk')fit()});sized.observe($('walk'));
  c.addEventListener('webglcontextlost',e=>{e.preventDefault();ready=false;trouble('The 3D rooms stopped on this device.')});
  c.addEventListener('webglcontextrestored',()=>{for(const k of Object.keys(made))wipe(+k);ready=true;stale=true;opened()})}
+
+/* ---------- a headset: the same rooms at standing height, with the controllers to get around ---------- */
+let vr=null,rig=null;
+const eye=()=>{rig.updateMatrixWorld();return cam.position.clone().applyMatrix4(rig.matrixWorld)};
+// Headsets draw everything twice, 72 times a second: no floor reflection, frames and mats as one shape a room, thinner coats.
+function lighten(i){const m=made[i];if(!m)return;m.mir.visible=!vr;
+ if(vr&&!m.joined&&m.parts.length){m.g.updateMatrixWorld(true);const join=(k,c,mt)=>{const o=new T.Mesh(fuse(m.parts.filter((_,j)=>j%2===k).map(q=>[q.geometry,q.matrixWorld,c])),mt);m.g.add(o);return o};m.joined=[join(0,FR[plan[i].r.frame],kit.paint2),join(1,'#fff',m.parts[1].material)]}
+ for(const q of m.parts)q.visible=!vr;if(!vr)for(const a of m.art)a.o.visible=true;if(m.joined)for(const q of m.joined)q.visible=!!vr}
+const coats=()=>{for(const o of people)for(const v of o.all)v.thin(vr?Math.max(2,pace):pace)};
+const card=(w,h,k)=>{const c=el('canvas',{width:w*k,height:h*k}),t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;const o=new T.Mesh(new T.PlaneGeometry(w,h),flat({map:t,transparent:true,depthTest:false,toneMapped:false}));o.renderOrder=50;o.visible=false;
+ return{o,draw(f){const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);f(x,c.width,c.height);t.needsUpdate=true}}};
+const fitText=(x,s,w,size,font)=>{do x.font=size+'px '+font;while(x.measureText(s).width>w&&(size-=2)>14);return s};
+const HEAD='"Gilda Display",Georgia,serif',BODY='Figtree,system-ui,sans-serif';
+// The list of rooms, with how to get around written on top.
+const HELP=['Point at the floor and pull the trigger to go there.','Point at a painting for a closer look, or a doorway to go through.','Left stick walks. Right stick turns.','A or X: next painting. B or Y: this list.'];
+function menuTiles(){const t=plan.map(p=>({s:p.r.name,c:p.r.wall,on:p.i===ri,f:()=>vrJump(p.i)}));t.push({s:'Close this list',f:()=>{}},{s:'Leave VR',f:()=>vr.session.end()});return t}
+function menuDraw(){const m=vr.menu,n=m.tiles.length,rows=Math.ceil(n/2);m.card.draw((x,w,h)=>{x.fillStyle='#1d3338f5';x.beginPath();x.roundRect(0,0,w,h,28);x.fill();x.fillStyle='#fff';x.textBaseline='middle';x.font='54px '+HEAD;x.fillText('V. Kreterfield',44,58);x.font='29px '+BODY;HELP.forEach((s,i)=>x.fillText(s,44,122+i*42));
+ const top=300,th=(h-top-24)/rows;m.tiles.forEach((t,i)=>{const b=t.box=[24+i%2*(w-36)/2,top+Math.floor(i/2)*th,(w-36)/2-12,th-12],hot=m.hot===i;x.fillStyle=hot?'#c22f52':'#fff';x.beginPath();x.roundRect(...b,14);x.fill();if(t.c){x.fillStyle=t.c;x.beginPath();x.arc(b[0]+36,b[1]+b[3]/2,14,0,7);x.fill();if(t.on){x.strokeStyle=hot?'#fff':'#16272b';x.lineWidth=4;x.stroke()}}
+  x.fillStyle=hot?'#fff':'#16272b';fitText(x,t.s,b[2]-84,32,BODY);x.fillText(t.s,b[0]+(t.c?66:28),b[1]+b[3]/2)})})}
+function menuOpen(on){const m=vr.menu;if(m.card)(S.remove(m.card.o),m.card.o.geometry.dispose(),m.card.o.material.map.dispose(),m.card.o.material.dispose(),m.card=null);if(!on)return;
+ m.tiles=menuTiles();m.hot=-1;const h=(324+Math.ceil(m.tiles.length/2)*78)/1024;m.card=card(1,h,1024);menuDraw();const e=eye(),y=facing();m.card.o.position.set(e.x-Math.sin(y)*1.15,e.y-.08,e.z-Math.cos(y)*1.15);m.card.o.rotation.y=y;m.card.o.visible=true;S.add(m.card.o)}
+const facing=()=>rig.rotation.y+cam.rotation.y;
+// Puts the viewer's head over a spot, looking a given way (or as now).
+function put3(x,z,y){if(y!==undefined)rig.rotation.y=y-cam.rotation.y;const e=eye();rig.position.x+=x-e.x;rig.position.z+=z-e.z;const k=roomAt(z);if(k!==ri||!made[k])enter(k)}
+function spin(a){const e=eye();rig.rotation.y+=a;const n=eye();rig.position.x+=e.x-n.x;rig.position.z+=e.z-n.z}
+const dip=f=>{if(!vr.dip)vr.dip={t:0,f}};
+const vrJump=i=>dip(()=>{at=lastAt=-1;const d=door(i);put3(d.x,d.z,0)});
+const vrLook=k=>dip(()=>{const s=spots[k],[w,h]=outer(s.a),p=s.c.clone().addScaledVector(s.nn,Math.min(W/2,Math.max(1,Math.max(w,h)*1.6)));at=lastAt=k;put3(p.x,p.z,s.rot);sharpen()});
+const vrNext=()=>{const k=nextSpot();k>=spots.length?vrJump(0):vrLook(k)};
+function vrTap(h){const u=h.object.userData,p=plan[roomAt(eye().z)];if(u.k>=0)return vrLook(u.k);if(u.up)return menuOpen(true);
+ if(u.door>=0)return u.door>ri?vrJump(u.door):dip(()=>{at=lastAt=-1;const q=plan[u.door];put3(0,q.z0-q.L+.6,Math.PI)});
+ const q=u.wall?h.point.clone().add(new T.Vector3(Math.sin(u.rot),0,Math.cos(u.rot)).multiplyScalar(1.5)):h.point,to=inRoom(plan[roomAt(q.z)]||p,q);dip(()=>{at=-1;put3(to.x,to.z)})}
+function aim(c){const o=new T.Vector3().setFromMatrixPosition(c.matrixWorld),d=new T.Vector3(0,0,-1).transformDirection(c.matrixWorld);vr.ray.set(o,d);
+ const m=vr.menu;if(m.card){m.card.o.updateMatrixWorld();const h=vr.ray.intersectObject(m.card.o)[0];if(h){const x=h.uv.x*1024,y=(1-h.uv.y)*m.card.o.geometry.parameters.height*1024;return{h,tile:m.tiles.findIndex(({box:b})=>x>=b[0]&&x<=b[0]+b[2]&&y>=b[1]&&y<=b[1]+b[3])}}}
+ return{h:vr.ray.intersectObjects([ri,ri+1,ri-1].flatMap(i=>made[i]?made[i].hits:[]),false)[0]}}
+function pulled(c){vr.hand=c;const a=aim(c);if(!a.h||vr.dip)return;if(vr.menu.card){const t=a.tile>=0&&vr.menu.tiles[a.tile];if(a.tile===-1)return;menuOpen(false);if(t)return t.f()}vrTap(a.h)}
+// From one room only what shows through the doorways of the others needs drawing.
+function peek(){const e=eye(),here=roomAt(e.z),seen=(k,x,z,m)=>{for(let i=Math.min(k,here);i<Math.max(k,here);i++)for(const b of[plan[i].z0-plan[i].L,plan[i].z0-plan[i].L-JAMB]){const u=(b-e.z)/(z-e.z);if(u>0&&u<1&&Math.abs(e.x+(x-e.x)*u)>DW/2+m)return false}return true};
+ for(const k of Object.keys(made))for(const a of made[k].art){const s=spots[a.k],w=outer(s.a)[0]/2;a.o.visible=+k===here||[-w,0,w].some(d=>seen(+k,s.c.x+s.nn.z*d,s.c.z-s.nn.x*d,.12))}
+ for(const o of people)if(o.i!==here&&!seen(o.i,o.x,o.z,.8))o.g.visible=false}
+function vrTick(t){if(!vr||!R.xr.isPresenting)return;const dt=Math.min(.05,(t-vr.last)/1000||.014);vr.last=t;
+ if(vr.n<3&&++vr.n===3){const y=cam.position.y;if(y<1.25)rig.position.y=EYE-y;const s=vr.from;put3(s.x,s.z,s.y);menuOpen(true)} // sitting down: raised to standing height
+ if(vr.n>=3){let walk=null;
+  for(const c of vr.hands){const g=c.src&&c.src.gamepad;if(!g)continue;const o=g.axes.length>=4?2:0,ax=g.axes[o]||0,ay=g.axes[o+1]||0,b=k=>!!(g.buttons[k]&&g.buttons[k].pressed),was=c.was||{};
+   if(c.src.handedness==='left'){if(Math.hypot(ax,ay)>.18)walk=[ax,ay]}else{const s=Math.abs(ax)>.6?Math.sign(ax):Math.abs(ax)<.3?0:was.s||0;if(s&&s!==was.s)spin(-s*Math.PI/6);was.s=s}
+   const n=b(4),l=b(5);if(n&&!was.n){menuOpen(false);vrNext()}if(l&&!was.l)menuOpen(!vr.menu.card);c.was={...was,n,l}}
+  if(walk){at=-1;const y=facing(),e=eye(),v=dt*1.5,dx=(walk[0]*Math.cos(y)+walk[1]*Math.sin(y))*v,dz=(-walk[0]*Math.sin(y)+walk[1]*Math.cos(y))*v,[x,z]=bound(e.x,e.z,e.x+dx,e.z+dz);rig.position.x+=x-e.x;rig.position.z+=z-e.z}
+  const z=eye().z,p=plan[ri],k=z<p.z0-p.L-JAMB-.15?ri+1:z>p.z0+JAMB+.15?ri-1:ri;if(k!==ri&&plan[k]&&!vr.dip)dip(()=>{const r=roomAt(eye().z);if(r!==ri)enter(r)})}
+ if(vr.dip){const d=vr.dip;d.t+=dt;if(d.f&&d.t>=.16){vr.fade.material.opacity=1;if(d.dark){const f=d.f;d.f=null;f();d.t=.16}d.dark=true}else vr.fade.material.opacity=d.f?d.t/.16:Math.max(0,1-(d.t-.16)/.22);if(!d.f&&d.t>.38)vr.dip=null}
+ vr.fade.visible=!!vr.dip;
+ // the pointer, a ring on the floor where it lands, and a card with the painting's name
+ let name=null;spot.visible=false;for(const c of vr.hands){const on=c===vr.hand&&!!c.src;c.line.visible=c.dot.visible=on;if(!on){c.tag.o.visible=false;continue}
+  const a=aim(c),h=a.h;c.line.scale.z=h?Math.min(h.distance,6):3;c.dot.visible=!!h;if(h){c.dot.position.z=-h.distance;c.dot.scale.setScalar(Math.max(1,h.distance*.9))}const m=vr.menu;if(m.card&&m.hot!==(a.tile??-1)){m.hot=a.tile??-1;menuDraw()}
+  if(h&&a.tile===undefined){const u=h.object.userData;if(u.floor){spot.visible=true;spot.position.set(h.point.x,.012,h.point.z)}if(u.k>=0)name=u.k}
+  if(name!==null&&c.k!==name){const s=spots[name].a;c.k=name;c.tag.draw((x,w,q)=>{x.fillStyle='#fffdf8';x.beginPath();x.roundRect(0,0,w,q,22);x.fill();x.fillStyle='#16272b';x.textAlign='center';x.textBaseline='middle';fitText(x,s.t,w-50,62,HEAD);x.fillText(s.t,w/2,q*.36);const l=[s.c,size(s)].filter(Boolean).join(' · ');fitText(x,l,w-50,36,BODY);x.fillText(l,w/2,q*.74)})}
+  c.tag.o.visible=name!==null}
+ if(t-vr.keen>700){vr.keen=t;sharpen();if(people.length!==vr.crowd){vr.crowd=people.length;coats()}}
+ if(people.length)act(t/1000);peek();R.render(S,cam)}
+async function vrStart(){if(vr||!ready)return;const b=$('vr');b.disabled=true;let s;try{s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','hand-tracking']})}
+ catch(e){b.disabled=false;b.textContent='VR didn’t start. Try again';return}
+ go=null;tour=false;const from=at>=0?{x:cam.position.x,z:cam.position.z,y:yaw}:{x:cam.position.x,z:cam.position.z,y:yaw},ray=new T.Raycaster();
+ const fade=new T.Mesh(new T.PlaneGeometry(4,4),flat({color:'#000',transparent:true,depthTest:false,depthWrite:false,opacity:0}));fade.position.z=-.3;fade.frustumCulled=false;fade.renderOrder=99;fade.visible=false;cam.add(fade);
+ vr={session:s,from,ray,fade,menu:{},n:0,last:0,keen:0,crowd:-1,hands:[0,1].map(i=>{const c=R.xr.getController(i);c.src=null;c.k=null;
+  const ln=new T.CylinderGeometry(.0018,.0018,1,6);ln.rotateX(Math.PI/2);ln.translate(0,0,-.5);c.line=new T.Mesh(ln,flat({color:'#fff',transparent:true,opacity:.75}));c.line.renderOrder=60;c.dot=new T.Mesh(new T.SphereGeometry(.007,12,8),flat({color:'#c22f52',transparent:true}));c.dot.renderOrder=61;const grip=new T.Mesh(new T.CapsuleGeometry(.016,.07,4,12),lit('#2b2c2d'));grip.rotation.x=Math.PI/2;grip.position.z=.03;
+  c.tag=card(.2,.06,3900);c.tag.o.position.set(0,.05,-.05);c.tag.o.rotation.x=-.35;c.add(c.line,c.dot,grip,c.tag.o);c.extra=[c.line,c.dot,grip,c.tag.o];
+  c.on={connected:e=>{c.src=e.data;if(!vr.hand||!vr.hand.src||e.data.handedness==='right')vr.hand=c},disconnected:()=>{c.src=null;if(vr&&vr.hand===c)vr.hand=vr.hands.find(q=>q.src)},select:()=>vr&&vr.n>=3&&pulled(c)};for(const k in c.on)c.addEventListener(k,c.on[k]);rig.add(c);return c})};
+ s.addEventListener('end',()=>setTimeout(vrEnd));
+ try{R.xr.setReferenceSpaceType('local-floor');R.xr.setFoveation(1);await R.xr.setSession(s);for(const i of Object.keys(made))lighten(+i);coats();b.textContent='In VR now';R.setAnimationLoop(vrTick)}
+ catch(e){console.warn('vr',e);b.textContent='VR didn’t start. Try again';s.end().catch(()=>{}).then(()=>setTimeout(vrEnd))}}
+function vrEnd(){if(!vr)return;const v=vr;R.setAnimationLoop(null);menuOpen(false);cam.remove(v.fade);for(const c of v.hands){for(const k in c.on)c.removeEventListener(k,c.on[k]);for(const o of c.extra){c.remove(o);o.geometry.dispose();if(o.material.map)o.material.map.dispose();o.material.dispose()}rig.remove(c)}
+ vr=null;spot.visible=false;rig.position.set(0,0,0);rig.rotation.set(0,0,0);rig.updateMatrixWorld();for(const i of Object.keys(made))lighten(+i);coats();const b=$('vr');b.disabled=false;if(b.textContent==='In VR now')b.textContent='Enter VR';
+ queued=false;keys={};fit();at>=0?visit(at,true):stand(ri)}
+// Only a real headset gets the button; phones that offer the cardboard kind of VR don't.
+(async()=>{const u=navigator.userAgent;try{if(!navigator.xr||/Android.*Mobile/.test(u)&&!/OculusBrowser|Quest|Pico|\bVR\b/.test(u))return;if(await navigator.xr.isSessionSupported('immersive-vr')){$('vr').onclick=vrStart;$('vr').hidden=false}}catch(e){}})();
 
 /* ---------- opening: never leave a blank wait ---------- */
 const script=(src,ok)=>new Promise((yes,no)=>{if(ok())return yes();const s=el('script',{src});s.onload=()=>ok()?yes():no(Error(src));s.onerror=()=>{s.remove();no(Error(src))};document.head.append(s)});
