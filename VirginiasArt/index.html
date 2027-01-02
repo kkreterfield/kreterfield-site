@@ -114,6 +114,14 @@ input[type=color]{width:100%;height:48px;padding:4px;border:1px solid #8a9c9f;bo
 @media(max-width:400px){nav button{font-size:14px!important;padding:8px 2px!important}}
 @media(max-height:480px){#sbar{flex-direction:row;padding:6px 12px}#stage{padding:8px}#cap{min-height:0}#sb button{min-height:46px}}
 #vr{position:absolute;z-index:3;right:12px;top:calc(var(--top,0px) + 12px)}
+#fl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:0 28px}
+.fr{display:flex;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.fr .pic{flex:none;width:110px;padding:0;border:0;background:none;display:block}.fr .pic img{height:130px;object-position:center}
+.fr>div{flex:1}.fr h3{font-size:20px}.fr p{margin:2px 0 8px;font-size:15px;color:var(--soft)}.fr p:last-child{margin-bottom:0}
+.fb{display:flex;flex-wrap:wrap;gap:8px}.fb button{padding:8px 12px;white-space:nowrap}.fb button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}.fb .v[aria-pressed=true]{background:var(--ink);border-color:var(--ink)}
+.fr .rank{flex:none;width:34px;font:26px "Gilda Display",Georgia,serif;text-align:right}
+#fs{position:sticky;top:0;z-index:2;background:var(--paper);padding:10px 0;border-bottom:1px solid var(--line);font-weight:600}#fs:empty,#fn:empty,#fc:empty{display:none}#fn{color:var(--red)}
+.sum p{margin:2px 0}.sum b{font-weight:600;color:var(--ink)}#fl h3.sub{grid-column:1/-1;margin:26px 0 4px}#fav .chips{margin-bottom:16px}#fav .tools{margin-bottom:8px}
 #rooms{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;padding:0 20px 8px}#rooms::-webkit-scrollbar{display:none}#rooms button{flex:none;font-size:15px;padding:4px 12px;min-height:42px;gap:8px}
 #bar{padding:9px 20px}
 @media(max-width:620px){#rooms{display:grid;grid-template-columns:1fr 1fr;padding:0 12px 8px;overflow:visible}#rooms button{font-size:13px;padding:3px 8px;min-height:40px}#bar{padding:8px 12px}}
@@ -155,6 +163,15 @@ input[type=color]{width:100%;height:48px;padding:4px;border:1px solid #8a9c9f;bo
 <div class="tools"><input type="search" id="q" placeholder="Search: cat, snow, A12" aria-label="Search paintings"><select id="f" aria-label="Subject"></select><span id="n" role="status"></span></div>
 <div class="grid" id="g"></div>
 </section>
+<section id="fav" class="page" hidden>
+<h2>Favorites</h2>
+<p>Tap your name, then go down the list. Mark as many favorites as you like, and give your 24 print votes to the ones you’d most like offered as reprints. Everyone puts all the marks together.</p>
+<div class="chips" id="fc" role="group" aria-label="Whose list"></div>
+<p id="fn" role="status"></p>
+<div class="tools" id="ft" hidden><select id="fo" aria-label="Which paintings"></select></div>
+<div id="fs" role="status"></div>
+<div id="fl"></div>
+</section>
 <section id="pick" hidden></section>
 <div hidden><input id="state"><input id="chips"><input id="rn"><input id="rc"><input id="rf"><input id="rs"><input id="see"><input id="del"><input id="oh"><input id="on"><input id="pq"><input id="pf"><input id="off"></div>
 </main>
@@ -163,6 +180,7 @@ input[type=color]{width:100%;height:48px;padding:4px;border:1px solid #8a9c9f;bo
 
 <script>
 window.PUBLIC=true;
+window.FAVS_URL="https://script.google.com/macros/s/AKfycbwrzPvx3UB9KkWJmuj23VbDTJyuh1IgWREjTAaajwONOzeicN_O-0qyRnWPKIth0tIK9w/exec";
 window.ROOMS=[
 {"id": "animals", "name": "Animals", "wall": "#ecd8ae", "frame": "oak", "rows": 2, "hang": ["A1", "A2", "A3", "A26", "A22", "A23", "A24", "A25", "A4", "A5", "A15", "A28", "A29", "A30", "A27", "A12", "A14", "A16", "A13", "A10", "A9", "A11", "A6", "A7", "A8", "A17", "A18", "A19", "A20", "A21", "C5", "C6", "F18", "G4"]},
 {"id": "food", "name": "Food and sweets", "wall": "#efe5bb", "frame": "oak", "rows": 2, "hang": ["C1", "C2", "C3", "C4", "C13", "C12", "C15", "C16", "C18", "C20", "C11", "C32", "C33", "C34", "C14", "C30", "C35", "C22", "C19", "C25", "C26", "C29", "C9", "C28", "C24", "C17", "C10", "C23", "C27", "C31", "C21", "C51", "G6", "G12"]},
@@ -419,6 +437,8 @@ const size=a=>a.z;
 const name1=a=>a.t+(a.np?'*':''),noPrint=a=>a.np?'*\u00a0Not available as a print':'';
 const num=n=>n===1?'1 painting':n+' paintings';
 
+let favs=()=>{}; // filled in by favs.js on the public copy
+
 /* ---------- rooms: cleaned, saved, reloaded ---------- */
 const clean=list=>{const seen=new Set();return(Array.isArray(list)?list:[]).slice(0,40).map((r,i)=>({id:String(r.id||'r'+i),name:String(r.name||'Room').slice(0,40),wall:COL.test(r.wall)?r.wall:'#2f565e',frame:FR[r.frame]?r.frame:'oak',rows:r.rows===1?1:2,hang:(r.hang||[]).filter(c=>by[c]&&!seen.has(c)&&seen.add(c))}))};
 let rooms=clean(window.ROOMS),ref=null,saved='',busy=false,again=false,timer=0,mode='wait';
@@ -449,15 +469,15 @@ const picture=c=>got[c]?Promise.resolve(got[c]):waiting[c]||(waiting[c]=new Prom
 
 /* ---------- views ---------- */
 let view='walk',stale=true,ready=false;
-function show(v){view=v;if(v!=='show')playing(false);for(const s of['walk','show','all','pick'])$(s).hidden=s!==v;
+function show(v){view=v;if(v!=='show')playing(false);for(const s of['walk','show','all','pick','fav'])$(s).hidden=s!==v;
  for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',b.dataset.v===v);
- if(v==='walk'){if(ready){fit();if(stale)rebuild();fit()}}else if(v==='show')slides();else if(v==='all')list();else picks()}
+ if(v==='walk'){if(ready){fit();if(stale)rebuild();fit()}}else if(v==='show')slides();else if(v==='all')list();else if(v==='fav')favs();else picks()}
 for(const b of document.querySelectorAll('nav button'))b.onclick=()=>show(b.dataset.v);
 const find=(a,q)=>{const text=(a.c+' '+a.t+' '+a.s+' '+a.g+' '+a.y).toLowerCase().split(/[^a-z0-9]+/);return q.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).every(w=>text.some(x=>x.startsWith(w)))};
 const roomOf=c=>rooms.findIndex(r=>r.hang.includes(c));
 $('f').append(el('option',{value:'',textContent:'All subjects'}),...[...new Set(ART.map(a=>a.s))].sort().map(s=>el('option',{value:s,textContent:s})));
 function list(){const r=ART.filter(a=>(!$('f').value||a.s===$('f').value)&&find(a,$('q').value));$('n').textContent=num(r.length);
- $('g').replaceChildren(...r.map(a=>{const k=roomOf(a.c);return el('div',{},el('button',{className:'pic',ariaLabel:'See '+a.t+' up close',onclick:()=>zoom(a)},el('img',{src:TH[a.c],alt:'',loading:'lazy'})),el('h3',{textContent:name1(a)}),el('p',{textContent:[a.c,size(a),a.y].filter(Boolean).join(' · ')}),el('p',{textContent:k<0?'Not hanging':'In '+rooms[k].name}))}))}
+ $('g').replaceChildren(...r.map(a=>{const k=roomOf(a.c),d=el('div',{},el('button',{className:'pic',ariaLabel:'See '+a.t+' up close',onclick:()=>zoom(a)},el('img',{src:TH[a.c],alt:'',loading:'lazy'})),el('h3',{textContent:name1(a)}),el('p',{textContent:[a.c,size(a),a.y].filter(Boolean).join(' · ')}),el('p',{textContent:k<0?'Not hanging':'In '+rooms[k].name}));return d}))}
 $('q').oninput=$('f').onchange=list;
 
 /* ---------- slide show: every painting, in the order of the rooms, then any that aren't hanging ---------- */
@@ -812,7 +832,7 @@ function opened(){fit();if(stale)rebuild();fit();$('wait').hidden=true;$('pad').
 async function open3d(){const me=++tries;$('wb').hidden=true;$('wait').hidden=false;$('wt').textContent='Opening the gallery…';
  const slow=setTimeout(()=>{if(me===tries)$('wt').textContent='Still opening. This can take a moment on a slow connection…'},6000);
  try{
-  await limit(Promise.all([script('thumbs-h.js',()=>window.THUMBS).then(()=>{TH=window.THUMBS;if(view==='all')list();else if(view==='show')slides();else if(view==='pick')picks()}),
+  await limit(Promise.all([script('thumbs-h.js',()=>window.THUMBS).then(()=>{TH=window.THUMBS;if(view==='all')list();else if(view==='show')slides();else if(view==='fav')favs();else if(view==='pick')picks()}),
    limit(script('three-159.min.js',()=>window.THREE),10000).catch(()=>script('https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js',()=>window.THREE))]),25000);
   if(me!==tries)return;T=window.THREE;
   if(document.fonts)await Promise.race([document.fonts.load('70px "Gilda Display"').catch(()=>{}),new Promise(r=>setTimeout(r,1500))]);
@@ -822,6 +842,66 @@ async function open3d(){const me=++tries;$('wb').hidden=true;$('wait').hidden=fa
  finally{clearTimeout(slow)}}
 $('again').onclick=open3d;$('plain').onclick=()=>show('all');$('slow').onclick=()=>show('show');
 if(location.hash==='#slideshow')show('show'); // a link straight to the slide show
+/* ---------- favorites: public copy only. One tab per person, no logins: whoever has the page open can mark for anyone.
+   Picks are kept in Ken's Google Sheet by tools/favorites/Code.gs, which also sends the names. ---------- */
+if(window.PUBLIC&&window.FAVS_URL){
+ const KEY='favs2',ls=(k,v)=>{try{return v===undefined?JSON.parse(localStorage.getItem(k)):localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+ // st: what the sheet last said. wait: taps not yet sent, {NAME:{fav:{A1:1},vote:{}}}
+ let {st=null,wait={},who=''}=ls(KEY)||{},only='all',timer2=0,sending=false,err=false,drawn='';
+ const RES='*',keep=()=>ls(KEY,{st,wait,who}),W=(p,k)=>(wait[p]??={fav:{},vote:{}})[k],owed=()=>Object.values(wait).some(w=>Object.keys(w.fav).length+Object.keys(w.vote).length);
+ const has=(p,k,c)=>{const w=wait[p]&&wait[p][k];return w&&c in w?!!w[c]:st[k][p].includes(c)},picked=(p,k)=>ART.filter(a=>has(p,k,a.c));
+ // text/plain keeps this a simple request, which is all Google's script address answers
+ const post=x=>fetch(window.FAVS_URL,{method:'POST',body:JSON.stringify({set:wait}),...x}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()});
+ const later=()=>{clearTimeout(timer2);timer2=setTimeout(send,900)};
+ async function send(){if(sending)return later();sending=true;const sent=JSON.parse(JSON.stringify(wait));
+  try{const r=await limit(post(),25000);if(r.error||!r.people)throw Error(r.error);st=r;err=false;
+   for(const p in sent)for(const k of['fav','vote'])for(const c in sent[p][k])if(wait[p][k][c]===sent[p][k][c])delete wait[p][k][c];
+   if(who&&who!==RES&&!st.people.includes(who))who='';keep()}
+  catch(e){err=true;console.warn('favorites',e)}
+  sending=false;if(view==='fav')favs()}
+ const tap=(k,c)=>{W(who,k)[c]=has(who,k,c)?0:1;keep();later();marks()};
+ const pic=a=>el('button',{className:'pic',ariaLabel:'See '+a.t+' up close',onclick:()=>zoom(a)},el('img',{src:TH[a.c]||'',alt:'',loading:'lazy'}));
+ // buttons and counts only, so the list never jumps under a finger
+ function marks(){const v=picked(who,'vote').length,full=v>=st.votes;
+  $('fs').textContent=who+': '+picked(who,'fav').length+' favorites · '+v+' of '+st.votes+' print votes used'+(full?'. To change your mind, take one back.':'');
+  for(const b of $('fl').querySelectorAll('[data-k]')){const{k,c}=b.dataset,on=has(who,k,c),t=by[c].t;b.setAttribute('aria-pressed',on);b.disabled=k==='vote'&&full&&!on;
+   b.textContent=k==='fav'?(on?'♥ Favorite':'♡ Favorite'):on?'✓ Print vote':'Print vote';b.setAttribute('aria-label',(k==='fav'?'Favorite: ':'Print vote: ')+t)}
+  $('fn').textContent=err&&owed()?'Not saved yet. Your marks are kept on this device and will be sent when the connection is back.':''}
+ function person(){const r=ART.filter(a=>only==='all'||(only==='fav'||only==='vote'?has(who,only,a.c):a.s===only));
+  $('fl').replaceChildren(...r.map(a=>{const B=k=>{const b=el('button',{className:k==='vote'?'v':'',onclick:()=>tap(k,a.c)});b.dataset.k=k;b.dataset.c=a.c;return b};
+   return el('div',{className:'fr'},pic(a),el('div',{},el('h3',{textContent:name1(a)}),el('p',{textContent:a.c+(a.np?' · '+noPrint(a):'')}),el('div',{className:'fb'},B('fav'),...(a.np?[]:[B('vote')]))))}));
+  if(!r.length)$('fl').append(el('p',{textContent:'Nothing marked yet.'}));marks()}
+ // everyone rolled up: who voted for and who favorited each painting, most first
+ function results(){const k=only==='fav'?'fav':'vote',k2=k==='fav'?'vote':'fav',n=st.votes,who2=(k,c)=>st.people.filter(p=>has(p,k,c));
+  const all=ART.map(a=>({a,vote:who2('vote',a.c),fav:who2('fav',a.c)})).filter(x=>x.vote.length||x.fav.length).sort((x,y)=>y[k].length-x[k].length||y[k2].length-x[k2].length);
+  const l=all.filter(x=>x[k].length),none=all.filter(x=>!x[k].length),num2=x=>x[k].length,rank=x=>num2(x)?l.findIndex(y=>num2(y)===num2(x))+1:'';
+  const said=(t,p)=>el('p',{},el('b',{textContent:t+': '+p.length}),p.length?' · '+p.join(', '):'');
+  const row=x=>el('div',{className:'fr'},el('span',{className:'rank',textContent:rank(x)}),pic(x.a),el('div',{className:'sum'},el('h3',{textContent:name1(x.a)}),el('p',{textContent:x.a.c}),x.a.np?el('p',{textContent:noPrint(x.a)}):said('Print votes',x.vote),said('Favorites',x.fav)));
+  const o=[],part=(t,r)=>{if(r.length)o.push(el('h3',{className:'sub',textContent:t}),...r.map(row))};
+  if(k==='fav')o.push(...l.map(row));
+  else if(l.length<=n)part('Print votes so far',l);
+  else{const cut=num2(l[n-1]),tied=num2(l[n])===cut,sure=tied?l.filter(x=>num2(x)>cut):l.slice(0,n),left=n-sure.length;
+   part(tied?'In the top '+n:'The top '+n,sure);
+   if(tied)part('Tied for the last '+left+(left===1?' place':' places'),l.filter(x=>num2(x)===cut));
+   part('Not in the top '+n,l.filter(x=>num2(x)<cut))}
+  part(k==='vote'?'Favorites with no print votes':'Print votes but no favorites',none);
+  $('fl').replaceChildren(...o);if(!o.length)$('fl').append(el('p',{textContent:'Nobody has marked any yet.'}));
+  $('fs').textContent=st.people.map(p=>p+' '+picked(p,'vote').length+' of '+n).join(' · ')+' print votes used';$('fn').textContent=''}
+ favs=()=>{const box=$('fo');
+  if(!st){$('fc').replaceChildren();$('fn').textContent=err?'The favorites can’t be reached right now. Try again in a minute.':'Opening the favorites…';return}
+  $('fc').replaceChildren(...[...st.people,RES].map(p=>{const b=el('button',{textContent:p===RES?'Everyone':p,onclick:()=>{if(who!==p){who=p;only=p===RES?'vote':'all';keep();drawn='';favs();if(p===RES)send()}}});b.setAttribute('aria-pressed',who===p);return b}));
+  $('ft').hidden=!who;if(!who){$('fl').replaceChildren();$('fs').textContent=$('fn').textContent='';return}
+  if(who===RES&&only==='all')only='vote';
+  const o=who===RES?[['vote','Most print votes first'],['fav','Most favorites first']]:[['all','All paintings'],['fav','My favorites'],['vote','My print votes'],...[...new Set(ART.map(a=>a.s))].sort().map(s=>[s,s])];
+  box.replaceChildren(...o.map(([value,textContent])=>el('option',{value,textContent})));box.value=only;
+  const now=who+'|'+only+'|'+!!TH[ART[0].c];if(who===RES)results();else if(now!==drawn)person();else marks();drawn=now};
+ $('fo').onchange=()=>{only=$('fo').value;drawn='';favs()};
+ const navb=el('button',{textContent:'Favorites',onclick:()=>{show('fav');send()}});navb.dataset.v='fav';navb.setAttribute('aria-pressed',false);document.querySelector('nav').append(navb);
+ addEventListener('online',()=>{if(owed())send()});addEventListener('pagehide',()=>{if(owed())post({keepalive:true}).catch(()=>{})});
+ if(owed())later();
+ if(location.hash==='#favorites'){show('fav');send()} // a link straight here
+}
+
 note();open3d();
 }
 </script>
